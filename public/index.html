@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>RELAY</title>
+<meta name="claude:search" content="RELAY is a mobile app prototype where founders, content creators, marketers and community partners swap value instead of money to win their first 100 customers. People swipe through matched collaborators on a card stack, connect, send proposals, chat and track tasks in a shared workspace, run growth missions and take role-specific beginner tests. It looks like a native phone app with a bottom tab bar, sheets and coral baton accents, similar to a swipe-to-match dating app layout used for business collaboration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday phone app for young founders: energetic, native-feeling, clear
+   IDEA a relay race: value passes hand to hand like a baton; swipe to pass it on; 100 customers is one lap
+   PICTURE the swipe card stack (people drawn as bold role-coloured posters) and the oval track toward 100 on Home
+   COLOUR white ground, ink #14161a, baton coral #ff5a36, lane yellow #ffc83d; night #0f1114
+   TYPE Archivo 800 for titles + system/Inter text
+   LAYOUT full-bleed on phones with tab bar at the bottom; on wider screens the same app inside a phone frame */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--bg2:light-dark(#f2f3f5,#1a1d22);--ink:light-dark(#14161a,#f1f2f4);--mut:light-dark(#61676f,#9ea5af);--line:light-dark(#e1e3e7,#2a2e35);--acc:#ff5a36;--acc2:light-dark(#e0401c,#ff7a5c);--sun:#ffc83d;--ok:light-dark(#10804a,#4fd18b);--bad:light-dark(#d32f2f,#ff7b7b);--soft:light-dark(#fff0ea,#2b1a14);--back:light-dark(#ece7e3,#050607);--press:80ms;--fast:150ms;--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--back);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Archivo,-apple-system,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:32px;font-weight:800}
+h2{font-size:20px;font-weight:800}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+#phone{position:relative;width:100%;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.sb{display:none}
+@media(min-width:620px) and (min-height:680px){body{display:grid;place-items:center}#phone{width:400px;height:min(860px,calc(100vh - 48px));border-radius:46px;box-shadow:0 0 0 11px #14161a,0 0 0 12px #3a3f48,0 40px 90px rgba(0,0,0,.35)}.sb{display:flex;justify-content:space-between;align-items:center;padding:14px 30px 4px;font-weight:600;font-size:15px;flex:none;position:relative;z-index:5}.sb::after{content:"";position:absolute;left:50%;top:10px;width:110px;height:30px;border-radius:20px;background:#000;transform:translateX(-50%)}}
+.safe-top{padding-top:env(safe-area-inset-top,0px)}
+#content{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.pad{padding:8px 16px 28px}
+.lt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:10px 16px 12px}
+.lt .sub{color:var(--mut);font-size:15px;margin-top:4px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-height:48px;justify-content:center;position:relative}
+.tab svg{width:26px;height:26px}
+.tab.on{color:var(--acc2)}
+.tab .dot{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+.ic{width:22px;height:22px;flex:none}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);flex:none;transition:transform var(--press) var(--ease)}
+.iconbtn:active,.btn:active,.act:active,.row-btn:active,.opt:active,.chip:active{transform:scale(.96)}
+.btn{border-radius:14px;padding:12px 18px;min-height:50px;font-weight:700;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--press) var(--ease),background var(--fast)}
+.btn:hover{background:var(--acc2)}
+.btn.ghost{background:var(--bg2);color:var(--ink)}
+.btn.dark{background:#14161a;color:#fff}
+.btn.sm{min-height:38px;padding:8px 14px;font-size:14px;border-radius:12px}
+.btn.wide{width:100%}
+.btn[aria-busy=true]{cursor:progress}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg2);border-radius:12px;padding:3px;gap:2px;margin:0 16px 12px}
+.seg button{border-radius:9px;min-height:36px;font-size:14px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg2);margin:2px 4px 2px 0;font-weight:500}
+.tag.need{background:var(--soft);color:var(--acc2)}
+.tag.offer{background:color-mix(in srgb,var(--ok) 14%,var(--bg));color:var(--ok)}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.note{font-size:13px;color:var(--mut)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#14161a;flex:none;font-size:15px;font-family:Archivo,sans-serif}
+.av.lg{width:72px;height:72px;font-size:24px}
+.av.xl{width:104px;height:104px;font-size:34px;border:4px solid #fff}
+.score{font:800 14px Archivo,sans-serif;background:var(--soft);color:var(--acc2);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.card2{background:var(--bg2);border-radius:20px;padding:16px;margin-bottom:12px}
+.group{background:var(--bg2);border-radius:16px;overflow:hidden;margin-bottom:18px}
+.gh{font-size:13px;color:var(--mut);font-weight:600;padding:0 16px 6px;margin-top:6px}
+.rowi{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.rowi:last-child{border-bottom:0}
+.rowi .grow{flex:1}
+.rowi .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowi .s{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--mut);flex:none}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s var(--ease)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg2);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font:800 26px/1.1 Archivo,sans-serif}
+.stat span{font-size:13px;color:var(--mut)}
+.hs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 6px;margin:0 -16px 14px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.hs>*{scroll-snap-align:start;flex:none}
+.mini{width:132px;background:var(--bg2);border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.mini b{font-size:14px;line-height:1.2}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 10px}
+.sec a,.link{color:var(--acc2);font-weight:600;font-size:15px;text-decoration:none}
+.track{position:relative;background:#14161a;border-radius:24px;overflow:hidden;aspect-ratio:2/1.05;color:#fff;margin-bottom:12px}
+.track svg{position:absolute;inset:0;width:100%;height:100%}
+.track .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big{font:800 56px/1 Archivo,sans-serif;letter-spacing:-.03em}
+.big small{font-size:.36em;color:#9aa1ab}
+.status{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--bg)}
+.st-active{color:var(--ok)}.st-incoming,.st-agreement{color:var(--acc2)}.st-outgoing{color:var(--mut)}.st-done,.st-declined{color:var(--mut)}
+/* discover deck */
+.disc{display:flex;flex-direction:column;height:100%}
+.dtop{display:flex;align-items:center;justify-content:space-between;padding:8px 16px}
+.logo{display:flex;align-items:center;gap:8px;font:800 24px Archivo,sans-serif;color:var(--acc)}
+.deck{position:relative;flex:1;margin:0 12px;min-height:300px}
+.card{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:#222;color:#fff;touch-action:none;user-select:none;box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .28s var(--ease),opacity .28s}
+.card.next{transform:scale(.95) translateY(12px);opacity:.9}
+.card svg.art{position:absolute;inset:0;width:100%;height:100%}
+.card .shade{position:absolute;inset:auto 0 0 0;height:66%;background:linear-gradient(transparent,rgba(10,11,14,.55) 22%,rgba(10,11,14,.94))}
+.card .info{position:absolute;left:0;right:0;bottom:0;padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px}
+.card .nm{font:800 28px/1.05 Archivo,sans-serif;letter-spacing:-.02em}
+.card .why{font-size:14px;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;backdrop-filter:blur(6px)}
+.card .tag{background:rgba(255,255,255,.16);color:#fff}
+.card .pct{position:absolute;top:14px;left:14px;background:#fff;color:#14161a;font:800 15px Archivo,sans-serif;padding:6px 11px;border-radius:999px}
+.card .rl{position:absolute;top:14px;right:14px;background:rgba(20,22,26,.75);color:#fff;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px}
+.card .infob{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;color:#fff;flex:none}
+.stamp{position:absolute;top:60px;font:800 30px Archivo,sans-serif;padding:4px 12px;border:4px solid;border-radius:10px;opacity:0;pointer-events:none;letter-spacing:.04em}
+.stamp.yes{left:20px;color:#4fd18b;transform:rotate(-14deg)}
+.stamp.no{right:20px;color:#ff6b6b;transform:rotate(14deg)}
+.stamp.sup{left:50%;top:auto;bottom:45%;color:var(--sun);transform:translateX(-50%) rotate(-6deg)}
+.acts{display:flex;justify-content:center;align-items:center;gap:16px;padding:14px 0 12px}
+.act{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.14);border:1px solid var(--line);transition:transform var(--press) var(--ease)}
+.act.s{width:46px;height:46px}
+.act svg{width:28px;height:28px}
+.act.s svg{width:22px;height:22px}
+.empty{padding:28px 20px;text-align:center;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:12px}
+/* layers */
+.layer{position:absolute;inset:0;z-index:20;display:none}
+.layer.open{display:flex}
+#push{background:var(--bg);flex-direction:column;z-index:22;animation:pushin .28s var(--ease)}
+@keyframes pushin{from{transform:translateX(100%)}}
+.nb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:6px 8px;min-height:52px;border-bottom:1px solid var(--line);flex:none}
+.nb .back{display:flex;align-items:center;gap:2px;color:var(--acc2);font-weight:600;min-height:44px;padding:0 6px;justify-self:start}
+.nb .ttl{font-weight:700;text-align:center;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;max-width:210px}
+.nb .ttl span{overflow:hidden;text-overflow:ellipsis}
+.nb .right{justify-self:end;color:var(--acc2);font-weight:700;min-height:44px;padding:0 8px}
+.pbody{flex:1;overflow-y:auto;padding:14px 16px 24px}
+.pfoot{flex:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg);display:flex;gap:8px;align-items:center}
+#sheet{background:rgba(8,9,11,.45);align-items:flex-end;z-index:30;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sh{background:var(--bg);width:100%;max-height:92%;border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:up .3s var(--ease)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+.shh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:4px 8px}
+.shh button{min-height:44px;padding:0 8px;color:var(--acc2);font-weight:500}
+.shh .ok{justify-self:end;font-weight:700}
+.shh b{text-align:center}
+.shb{overflow-y:auto;padding:6px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+#cover{z-index:40;background:var(--bg);flex-direction:column;animation:up .32s var(--ease)}
+#match{z-index:45;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 24px;color:#fff;background:linear-gradient(160deg,#ff5a36,#c2185b 60%,#14161a);animation:fade .25s}
+label.l{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;font-size:16px;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:48px}
+textarea{min-height:80px;resize:vertical}
+.field{margin-bottom:14px}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.msg{max-width:78%;padding:9px 13px;border-radius:18px;background:var(--bg2);font-size:15px;align-self:flex-start;border-bottom-left-radius:6px}
+.msg.mine{align-self:flex-end;background:var(--acc);color:#fff;border-radius:18px;border-bottom-right-radius:6px}
+.msg time{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.task{display:flex;gap:12px;align-items:center;padding:10px 14px;min-height:52px;border-bottom:1px solid var(--line);margin:0;font-weight:500}
+.task:last-child{border-bottom:0}
+.task input{width:24px;height:24px;min-height:0;accent-color:var(--acc);flex:none}
+.task.d span{text-decoration:line-through;color:var(--mut)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px;margin-bottom:10px;min-height:56px;font-weight:500;transition:transform var(--press)}
+.opt .mk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-weight:800;font-size:14px}
+.opt.right{border-color:var(--ok)}.opt.right .mk{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad)}.opt.wrong .mk{background:var(--bad);border-color:var(--bad);color:#fff}
+.explain{background:var(--bg2);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:4px}
+.role-card{border-radius:20px;padding:14px;color:#14161a;display:flex;flex-direction:column;gap:6px;min-height:170px;text-align:left}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#14161a;color:#fff}
+.role-card .badge{align-self:flex-start}
+.pick{display:flex;flex-direction:column;gap:10px}
+.pick button{display:flex;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:18px;padding:14px;min-height:76px}
+.pick button.on{border-color:var(--acc);background:var(--soft)}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);margin-left:auto;flex:none;display:grid;place-items:center;color:#fff}
+.on>.check{background:var(--acc);border-color:var(--acc)}
+.steps{display:flex;gap:6px;padding:0 16px}
+.steps i{height:4px;flex:1;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--acc)}
+.toast{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));background:#14161a;color:#fff;padding:12px 16px;border-radius:16px;font-weight:600;font-size:15px;z-index:60;transform:translateY(-140%);transition:transform .25s var(--ease);box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
+.toast.on{transform:none}
+.hbar{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px;padding:6px 0}
+.hbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar b{text-align:right;font-variant-numeric:tabular-nums}
+details{border-bottom:1px solid var(--line);padding:4px 14px}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center}
+.stars{display:flex;gap:4px}
+.stars button{font-size:30px;color:var(--line);min-width:44px;min-height:44px}
+.stars button.on{color:var(--sun)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:36px;height:36px;border-radius:10px;background:var(--bg);font-size:20px;font-weight:600}
+.auth-hero{background:#14161a;color:#fff;padding:26px 22px 30px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.auth-hero h1{font-size:30px;margin-top:14px}
+.auth-hero p{color:#c9cdd3;margin-top:8px;font-size:15px}
+.auth-hero .lane{position:absolute;right:-60px;top:-40px;width:230px;height:150px;border:12px solid #2a2e35;border-radius:90px}
+.auth-hero .lane.y{border-color:#ffc83d;clip-path:inset(0 0 60% 40%)}
+.err{color:var(--bad);font-size:13px;margin-top:5px;display:block}
+input[aria-invalid=true]{border-color:var(--bad)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.pw{position:relative}.pw input{padding-right:64px}.pw button{position:absolute;right:6px;top:6px;height:36px;padding:0 10px;color:var(--acc2);font-weight:600;font-size:14px}
+.step{display:flex;gap:12px;align-items:center;padding:12px 14px;min-height:60px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.step:last-child{border-bottom:0}
+.step .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff}
+.step.ok .ck{background:var(--ok);border-color:var(--ok)}
+.step.ok .t{color:var(--mut);text-decoration:line-through}
+.step .go{color:var(--acc2);font-weight:700;font-size:14px;flex:none}
+.lock{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--acc2);background:var(--soft);padding:4px 10px;border-radius:999px}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="phone">
+ <div class="sb" aria-hidden="true"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12"><g fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM32.6 6a5 5 0 0 1 6.8 0L36 9.6z"/><rect x="45" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="47" y="3" width="14" height="6" rx="1.5"/><rect x="66" y="4" width="2" height="4" rx="1"/></g></svg></div>
+ <div class="safe-top"></div>
+ <main id="content"></main>
+ <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+ <section class="layer" id="push" aria-modal="true" role="dialog"></section>
+ <section class="layer" id="sheet" aria-modal="true" role="dialog"></section>
+ <section class="layer" id="cover" aria-modal="true" role="dialog"></section>
+ <section class="layer" id="match" aria-modal="true" role="dialog"></section>
+ <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="/content.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const now=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+const I={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ cards:'<rect x="6" y="3" width="13" height="17" rx="3"/><path d="M4 7v11a3 3 0 0 0 3 3h9"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ growth:'<path d="M4 20h16M6 16l4-5 3 3 6-8"/><path d="M15 6h4v4"/>',
+ learn:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3.5 2.5 8.5 2.5 12 0v-5"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ yes:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+ undo:'<path d="M9 7H5V3"/><path d="M5.5 7.5A8 8 0 1 1 4 13"/>',
+ filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ chevL:'<path d="M15 5l-7 7 7 7"/>',
+ chevR:'<path d="M9 5l7 7-7 7"/>',
+ send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
+ clip:'<path d="M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/>'
+};
+const ic=(n,cls='ic',sw=2)=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+const {TAGS,INDUSTRIES,EXCHANGE,ROLES,MISSIONS,QUIZ,BASICS}=window.RELAY_CONTENT;
+let PEOPLE=[],OPPS=[]; // from the server: people you can see, and open offers by others
+
+/* ---------- server connection ---------- */
+// The server is the source of truth. S is the latest state it sent; views read from S.
+let S=null;
+const save=()=>{};
+function norm(){S.read=S.read||[];S.tests=S.tests||{};S.manual=S.manual||{};S.offers=S.offers||[]}
+async function api(method,path,body,headers={}){
+ const o={method,headers:{'x-relay':'1',...headers},credentials:'same-origin'};
+ if(body instanceof Blob){o.body=body;o.headers['content-type']='application/octet-stream'}
+ else if(body!==undefined){o.headers['content-type']='application/json';o.body=JSON.stringify(body)}
+ let r;try{r=await fetch('/api'+path,o)}catch(e){throw Object.assign(new Error('You seem to be offline. Check your connection and try again.'),{status:0})}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong. Try again.'),{status:r.status,field:j.field});
+ return j;
+}
+function apply(st){
+ const prev=S&&S.collabs?new Map(S.collabs.map(c=>[c.id,c.status])):null;
+ S=st;PEOPLE=st.people||[];OPPS=st.opps||[];norm();
+ if(prev)for(const c of S.collabs){const p=prev.get(c.id),who=fn(P(c.partner)||{name:'Someone'});if(p===c.status)continue;
+  if(!p&&c.status==='incoming')toast(`New proposal from ${who}`);
+  else if(p==='outgoing'&&c.status==='agreement')toast(`${who} accepted “${c.title}”`);
+  else if(p==='agreement'&&c.status==='active')toast(`“${c.title}” is now active`);
+  else if(p==='incoming'&&c.status==='declined'||p==='outgoing'&&c.status==='declined')toast(`“${c.title}” was declined`)}
+}
+function refresh(){if(!S)return;if(ws&&L.push.classList.contains('open'))rerenderWs();else render()}
+function showFieldError(form,field,msg){
+ const name=field==='password'?'pw':field,i=form&&field&&form.querySelector(`[name="${name}"]`);if(!i)return false;
+ const host=name==='pw'?i.parentNode:i.type==='checkbox'?i.closest('label'):i;
+ i.setAttribute('aria-invalid','true');host.insertAdjacentHTML('afterend',`<span class="err">${esc(msg)}</span>`);i.focus();return true;
+}
+function clearErrors(form){if(!form)return;form.querySelectorAll('.err').forEach(x=>x.remove());form.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))}
+// Send a change to the server and show the state it returns. Returns the response, or null after showing the error.
+async function mut(method,path,body,opt={}){
+ clearErrors(opt.form);
+ try{const j=await api(method,path,body,opt.headers);if(j.state){apply(j.state);refresh()}return j}
+ catch(e){if(e.status===401){toAuth();return null}
+  if(!showFieldError(opt.form,e.field,e.message))toast(e.message,true);
+  if(e.status!==400)sync();return null}
+}
+let syncing=null;
+function sync(){if(syncing)return syncing;syncing=(async()=>{try{const j=await api('GET','/state');if(!j.state){toAuth();return}apply(j.state);refresh()}catch(e){if(e.status===401)toAuth()}finally{syncing=null}})();return syncing}
+let es=null,syncT;
+function live(){if(es||!window.EventSource)return;es=new EventSource('/api/events');es.addEventListener('sync',()=>{clearTimeout(syncT);syncT=setTimeout(sync,120)})}
+function stopLive(){if(es){es.close();es=null}}
+function toAuth(){stopLive();S=null;['match','sheet','push'].forEach(closeL);$('#tabbar').innerHTML='';$('#content').innerHTML='';openL('cover',authHTML('login'))}
+function afterLogin(){lastLeft=null;live();go(TABS.some(t=>t[0]===tab)?tab:'home');if(!S.onboarded)startOb()}
+const clock=ts=>{if(typeof ts!=='number')return ts||'';const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const ago=ts=>{if(typeof ts!=='number')return ts||'';const s=(Date.now()-ts)/1e3;return s<60?'now':s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h':Math.floor(s/86400)+' d'};
+const kb=n=>n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
+const P=id=>PEOPLE.find(p=>p.id===id);
+const ini=n=>String(n||'You').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const av=(p,cls='')=>`<span class="av ${cls}" style="background:${ROLES[p.role]?.color||'#ff8a6b'}" aria-hidden="true">${esc(ini(p.name))}</span>`;
+const meAv=(cls='')=>av({name:S.me.name,role:S.me.roles[0]||'founder'},cls);
+const count=()=>Number(S.me.base||0)+S.customers.length;
+const fn=p=>p.role==='community'?p.name:String(p.name).split(' ')[0];
+const isF=()=>S.me.roles.includes('founder');
+const passed=k=>(S.tests[k]?.best||0)>=4;
+const swiped=()=>S.seen.length;
+const STARTER={
+ founder:[
+  {t:'Pass the Founder basics test',d:'Score at least 4 of 5. Unlocks sending proposals.',ok:()=>passed('founder'),go:'quiz:founder'},
+  {t:'Describe your ideal customer',d:'Who has the problem you solve? Add it in your profile.',ok:()=>!!(S.me.icp||'').trim(),go:'profile'},
+  {t:'Swipe through 5 people',d:'See what others offer and what they need.',ok:()=>swiped()>=5,go:'tab:discover',n:()=>Math.min(5,swiped())+'/5'},
+  {t:'Publish your first collaboration offer',d:'Say what you need and what you give back.',ok:()=>S.offers.length>0,go:'newoffer'},
+  {t:'Find your first tester',d:'Log a tester in the “First 5” mission.',ok:()=>(S.manual.m1||0)>=1,go:'tab:growth'}],
+ creator:[
+  {t:'Pass the Creator basics test',d:'Score at least 4 of 5. Unlocks sending proposals.',ok:()=>passed('creator'),go:'quiz:creator'},
+  {t:'List 3 things you can offer',d:'Video, photos, design… pick them in your profile.',ok:()=>S.me.offers.length>=3,go:'profile',n:()=>Math.min(3,S.me.offers.length)+'/3'},
+  {t:'Read “What is an exchange of value?”',d:'Open it in the beginner guide.',ok:()=>S.read.includes(0),go:'tab:learn'},
+  {t:'Swipe through 5 people',d:'Look for founders whose products fit your style.',ok:()=>swiped()>=5,go:'tab:discover',n:()=>Math.min(5,swiped())+'/5'},
+  {t:'Send your first proposal',d:'Offer content in exchange for something you need.',ok:()=>S.collabs.some(c=>c.status!=='incoming'),go:'tab:discover'}],
+ marketer:[
+  {t:'Pass the Marketer basics test',d:'Score at least 4 of 5. Unlocks sending proposals.',ok:()=>passed('marketer'),go:'quiz:marketer'},
+  {t:'Read “How is the match % calculated?”',d:'Open it in the beginner guide.',ok:()=>S.read.includes(2),go:'tab:learn'},
+  {t:'Connect with 2 founders',d:'Swipe right on founders you could help.',ok:()=>[...S.liked,...S.seen.filter(x=>x.kind!=='pass').map(x=>x.id)].filter((id,i,a)=>a.indexOf(id)===i&&P(id)?.role==='founder').length>=2,go:'tab:discover'},
+  {t:'Send your first proposal',d:'Suggest a small campaign with a clear goal.',ok:()=>S.collabs.some(c=>c.status!=='incoming'),go:'tab:discover'}],
+ community:[
+  {t:'Pass the Community partner test',d:'Score at least 4 of 5. Unlocks sending proposals.',ok:()=>passed('community'),go:'quiz:community'},
+  {t:'Take the member privacy pledge',d:'Promise never to share member data or spam members.',ok:()=>!!S.pledge,go:'pledge'},
+  {t:'Describe your audience',d:'Write who your members are in your introduction.',ok:()=>(S.me.intro||'').trim().length>=20,go:'profile'},
+  {t:'Share your first member perk',d:'Publish an offer your members would value.',ok:()=>S.offers.length>0,go:'newoffer'}]
+};
+const myStarter=()=>S.me.roles.filter(r=>STARTER[r]).map(r=>({r,steps:STARTER[r].map((x,i)=>({...x,i,done:x.ok()}))}));
+const starterLeft=()=>myStarter().reduce((a,g)=>a+g.steps.filter(x=>!x.done).length,0);
+const starterTotal=()=>myStarter().reduce((a,g)=>a+g.steps.length,0);
+const locked=()=>!!S.locked; // decided by the server, which also enforces it
+function setsHTML(){return myStarter().map(g=>{const d=g.steps.filter(x=>x.done).length;return `<div style="display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 8px"><h3>${ROLES[g.r].name} starter set</h3><span class="small ${d===g.steps.length?'':'mut'}" style="${d===g.steps.length?'color:var(--ok);font-weight:700':''}">${d===g.steps.length?'Complete':d+' of '+g.steps.length}</span></div><div class="bar" style="margin:0 2px 10px"><i style="width:${d/g.steps.length*100}%;${d===g.steps.length?'background:var(--ok)':''}"></i></div><div class="group">${g.steps.map(x=>`<button class="step ${x.done?'ok':''}" data-act="sgo" data-v="${x.go}" ${x.done?'aria-disabled="true"':''}><span class="ck">${x.done?ic('yes','',3).replace('class=""','width="16" height="16"'):''}</span><span class="grow" style="flex:1"><span class="t" style="display:block;font-weight:600">${esc(x.t)}</span><span class="small mut">${esc(x.d)}</span></span>${x.done?'':`<span class="go">${x.n?x.n():'Start'} ›</span>`}</button>`).join('')}</div>`}).join('')}
+function starterCard(){if(!S.beginner)return'';const t=starterTotal(),l=starterLeft();if(!t)return'';if(!l)return `<div class="card2" style="box-shadow:inset 0 0 0 2px var(--ok)"><span class="badge" style="background:var(--ok)">Beginner badge</span><h3 style="margin-top:8px">Starter sets complete</h3><p class="small mut">You finished every step for your roles. Nice work.</p></div>`;
+ return `<button class="card2" data-act="starter" style="display:block;width:100%;text-align:left;background:#14161a;color:#fff"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>Your starter sets</h3><span style="font-weight:700;color:var(--sun);white-space:nowrap">${t-l} of ${t}</span></div><p style="color:#c9cdd3;font-size:14px;margin:4px 0 10px">${locked()?'Pass your role test to unlock sending proposals.':'Finish the remaining steps to earn your beginner badge.'}</p><div class="bar" style="background:#2a2e35"><i style="width:${(t-l)/t*100}%;background:var(--sun)"></i></div></button>`}
+function starterCover(){return `<div class="nb" style="border:0"><span></span><div class="ttl"><span>Starter sets</span></div><button class="right" data-act="ccover">Close</button></div><div class="pbody"><h1 style="margin-bottom:6px">Welcome, beginner</h1><p class="mut" style="margin-bottom:16px">Complete a starter set for each role you chose. Each set has a short test and a few real first steps. Sending proposals unlocks once you pass a role test.</p>${setsHTML()}</div><div class="pfoot"><button class="btn wide" data-act="sgo" data-v="${(myStarter().flatMap(g=>g.steps).find(x=>!x.done)||{go:'tab:home'}).go}">${starterLeft()?'Start the next step':'Done'}</button></div>`}
+function lockSheet(){const r=S.me.roles.find(x=>STARTER[x])||'founder';sheet('Finish your starter test first',`<p style="margin:6px 0 14px">As a beginner you can swipe and connect right away. Sending proposals unlocks when you pass your <b>${ROLES[r].name}</b> test with 4 of 5 or more. It takes about two minutes.</p><button class="btn wide" data-act="quiz" data-id="${r}">Take the ${ROLES[r].name} test</button><button class="btn wide ghost" style="margin-top:8px" data-act="csheet">Later</button>`)}
+function pledgeSheet(){sheet('Member privacy pledge',`<form id="fpledge"><p style="margin:6px 0 12px">As a community partner on RELAY I promise to:</p><div class="group"><div class="rowi">Share offers only when they are relevant and valuable to members</div><div class="rowi">Never sell or share member contact details or private data</div><div class="rowi">Never send mass unsolicited messages</div><div class="rowi">Always say clearly when a post is a partnership</div></div><label class="task" style="padding:0"><input type="checkbox" name="ok" required><span>I agree to this pledge</span></label></form>`,'Agree','fpledge')}
+let lastLeft=null;
+function checkStarter(){if(!S.beginner)return;const l=starterLeft(),sig=S.me.roles.join()+'|'+(S.account?.email||'');if(lastLeft&&lastLeft.sig===sig&&l<lastLeft.l)toast(l?`Starter step done · ${l} left`:'Starter sets complete! Beginner badge earned');lastLeft={l,sig}}
+
+function match(p){
+ const me=S.me,a=me.needs.filter(t=>p.offers.includes(t)),b=p.needs.filter(t=>me.offers.includes(t)),ind=p.ind.filter(i=>me.ind.includes(i));
+ let sc=20+Math.min(a.length,3)*15+Math.min(b.length,3)*10+(ind.length?8:0)+((p.mode!=='in-person'||p.loc===me.loc)?4:0)+Math.round(((p.rating??4)-4)*6);
+ sc=Math.max(12,Math.min(96,sc));
+ const f=fn(p);
+ const why=a.length&&b.length?`You need ${a[0]}, and ${f} is looking for ${b[0]}, which you can offer.`:a.length?`${f} offers ${a.join(' and ')}, which you need.`:b.length?`${f} needs ${b[0]}, which you can offer.`:ind.length?`You both work in ${ind[0]}.`:'Few overlaps yet. Add more needs and offers to your profile.';
+ return {sc,a,b,why};
+}
+
+/* ---------- state for UI ---------- */
+const TABS=[['home','Home','home'],['discover','Discover','cards'],['collabs','Collabs','chat'],['growth','Growth','growth'],['learn','Learn','learn']];
+let tab=(()=>{const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:'home'})();
+let dmode='people',ctab='active',fil={role:'all',mode:'all'},ws=null,wsTab='chat',qz=null,ob=null;
+
+function go(t){tab=t;if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);render();$('#content').scrollTop=0}
+function render(){
+ if(!S)return;
+ checkStarter();
+ $('#tabbar').innerHTML=TABS.map(([k,l,i])=>{const badge=k==='collabs'?S.collabs.filter(c=>c.status==='incoming'||c.status==='agreement').length:0;return `<button class="tab ${tab===k?'on':''}" data-act="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${ic(i,'',tab===k?2.4:2)}${l}${badge?`<span class="dot">${badge}</span>`:''}</button>`}).join('');
+ $('#content').innerHTML=V[tab]();
+ if(tab==='home')requestAnimationFrame(()=>placeBaton(count()));
+ if(tab==='discover')bindDeck();
+}
+let tt;function toast(t,err){const e=$('#toast');e.innerHTML=`${ic(err?'x':'yes')}<span>${esc(t)}</span>`;e.setAttribute('role',err?'alert':'status');e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function log(){} // the server keeps the activity feed
+// Shows a pending label on the button while an async action runs; ignores repeat clicks meanwhile.
+async function busy(btn,label,fn){if(!btn)return fn();if(btn.getAttribute('aria-busy'))return;const old=btn.innerHTML;btn.style.minWidth=btn.offsetWidth+'px';btn.setAttribute('aria-busy','true');btn.disabled=true;btn.textContent=label;try{return await fn()}finally{if(btn.isConnected){btn.removeAttribute('aria-busy');btn.disabled=false;btn.innerHTML=old;btn.style.minWidth=''}}}
+
+/* ---------- layers ---------- */
+const L={push:$('#push'),sheet:$('#sheet'),cover:$('#cover'),match:$('#match')};
+function openL(k,html){L[k].innerHTML=html;L[k].classList.add('open');const f=L[k].querySelector('[autofocus],button,input');f&&f.focus({preventScroll:true})}
+function closeL(k){L[k].classList.remove('open');L[k].innerHTML='';if(k==='push')ws=null;if(k==='cover'){qz=null}}
+function topL(){return ['match','cover','sheet','push'].find(k=>L[k].classList.contains('open'))}
+function sheet(title,body,action,formId){openL('sheet',`<div class="sh" role="document"><div class="grab"></div><div class="shh"><button data-act="csheet">${action?'Cancel':''}</button><b>${title}</b>${action?`<button class="ok" type="submit" form="${formId}">${action}</button>`:'<button class="ok" data-act="csheet">Done</button>'}</div><div class="shb">${body}</div></div>`)}
+
+/* ---------- home ---------- */
+function trackSVG(n){
+ const P0='M300,30 H450 A120,120 0 0 1 450,270 H150 A120,120 0 0 1 150,30 Z';
+ const lanes=[0,14,28].map(o=>`<path d="M300,${30+o} H${450} A${120-o},${120-o} 0 0 1 450,${270-o} H150 A${120-o},${120-o} 0 0 1 150,${30+o} Z" fill="none" stroke="#2a2e35" stroke-width="12"/>`).join('');
+ return `<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M150,58 H450 A92,92 0 0 1 450,242 H150 A92,92 0 0 1 150,58 Z" fill="#1c1f25"/>${lanes}
+ <path id="prog" d="${P0}" fill="none" stroke="#ffc83d" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(n,100)} 100"/>
+ <line x1="300" y1="14" x2="300" y2="46" stroke="#fff" stroke-width="4"/>
+ <g id="baton"><rect x="-22" y="-10" width="44" height="20" rx="10" fill="#ff5a36" stroke="#fff" stroke-width="3"/></g></svg>`;
+}
+function placeBaton(n){const p=document.getElementById('prog'),b=document.getElementById('baton');if(!p||!b)return;const L=p.getTotalLength(),f=Math.min(n,100)/100,pt=p.getPointAtLength(L*f),pt2=p.getPointAtLength(Math.min(L,L*f+1));b.setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI})`)}
+function mProg(m){return m.kind==='customers'?count():(S.manual[m.id]||0)}
+const V={};
+V.home=()=>{
+ const n=count(),act=S.collabs.filter(c=>c.status==='active'),wait=S.collabs.filter(c=>c.status==='incoming'||c.status==='agreement');
+ const top=PEOPLE.filter(p=>p.d&&!S.liked.includes(p.id)&&!S.collabs.some(c=>c.partner===p.id)).map(p=>({p,m:match(p)})).sort((x,y)=>y.m.sc-x.m.sc).slice(0,6);
+ const next=MISSIONS.find(m=>mProg(m)<m.target);
+ const need=S.me.needs.find(t=>!act.some(c=>P(c.partner).offers.includes(t)))||S.me.needs[0]||'a collaborator';
+ return `<header class="lt"><div><h1>Hi, ${esc(fn(S.me))}</h1><p class="sub">${isF()&&S.me.biz?esc(S.me.biz)+' · ':''}${esc(S.me.roles.map(r=>ROLES[r].name).join(', '))}</p></div><button data-act="profile" aria-label="Open your profile">${meAv()}</button></header>
+ <div class="pad" style="padding-top:0">
+ ${starterCard()}
+ ${isF()?`<div class="track">${trackSVG(n)}<div class="ctr"><div class="big">${n}<small> / 100</small></div><div style="color:#c9cdd3;font-size:14px;font-weight:600">first customers</div></div></div>`:''}
+ <div class="g2" style="margin-bottom:12px"><button class="stat" data-act="tab" data-v="collabs" style="text-align:left"><b>${act.length}</b><span>Active collabs</span></button><button class="stat" data-act="tab" data-v="collabs" style="text-align:left"><b>${wait.length}</b><span>Waiting for you</span></button><button class="stat" data-act="tab" data-v="discover" style="text-align:left"><b>${top.filter(x=>x.m.sc>=60).length}</b><span>New strong matches</span></button><button class="stat" data-act="tab" data-v="growth" style="text-align:left"><b>${Math.max(0,100-n)}</b><span>Customers to go</span></button></div>
+ <div class="card2" style="background:var(--soft)"><p class="small" style="font-weight:700;color:var(--acc2)">Suggested action</p><h3 style="margin:4px 0 12px">Find someone who offers ${esc(need)} for your next launch</h3><button class="btn sm" data-act="tab" data-v="discover">Start swiping</button></div>
+ <div class="sec"><h2>Top matches</h2><a href="#discover" data-act="tab" data-v="discover">See all</a></div>
+ <div class="hs">${top.map(({p,m})=>`<button class="mini" data-act="person" data-id="${p.id}">${av(p,'lg')}<b>${esc(p.name)}</b><span class="score">${m.sc}%</span></button>`).join('')}</div>
+ <div class="sec" style="margin-top:6px"><h2>Active collaborations</h2><a href="#collabs" data-act="tab" data-v="collabs">All</a></div>
+ <div class="group">${act.length?act.map(c=>{const p=P(c.partner),pc=Math.round(c.tasks.filter(t=>t.d).length/c.tasks.length*100);return `<button class="rowi" data-act="ws" data-id="${c.id}">${av(p)}<div class="grow"><div class="t">${esc(c.title)}</div><div class="bar" style="margin-top:6px"><i style="width:${pc}%"></i></div></div><span class="small mut">${pc}%</span>${ic('chevR','ic chev')}</button>`}).join(''):'<div class="empty">No active collaborations yet.<button class="btn sm" data-act="tab" data-v="discover">Find collaborators</button></div>'}</div>
+ ${next?`<div class="sec" style="margin-top:0"><h2>Next mission</h2><a href="#growth" data-act="tab" data-v="growth">All</a></div><div class="card2"><h3>${esc(next.title)}</h3><p class="small mut" style="margin:4px 0 10px">${esc(next.goal)}</p><div class="bar"><i style="width:${Math.min(100,mProg(next)/next.target*100)}%"></i></div><p class="small" style="margin-top:6px">${mProg(next)} of ${next.target}</p></div>`:''}
+ <div class="sec"><h2>Recent activity</h2></div>
+ <div class="group">${S.activity.slice(0,5).map(a=>`<div class="rowi"><div class="grow small">${esc(a[0])}</div><span class="note">${esc(ago(a[1]))}</span></div>`).join('')}</div>
+ ${S.account.demo?'<p class="note">This is a private demo with sample data. It is deleted after 24 hours.</p>':''}</div>`;
+};
+
+/* ---------- discover ---------- */
+function deckList(){const seen=new Set(S.seen.map(s=>s.id));return PEOPLE.filter(p=>p.d&&!seen.has(p.id)&&!S.liked.includes(p.id)&&(fil.role==='all'||p.role===fil.role)&&(fil.mode==='all'||p.mode===fil.mode||p.mode==='both')).map(p=>({p,m:match(p)})).sort((a,b)=>b.m.sc-a.m.sc)}
+function art(p){
+ const r=ROLES[p.role];let s=[...p.id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483647||1;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ const blobs=Array.from({length:5},()=>`<circle cx="${(rnd()*300).toFixed(0)}" cy="${(rnd()*300).toFixed(0)}" r="${(40+rnd()*110).toFixed(0)}" fill="#fff" opacity="${(.08+rnd()*.14).toFixed(2)}"/>`).join('');
+ return `<svg class="art" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${p.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${r.color}"/><stop offset="1" stop-color="${r.deep}"/></linearGradient></defs><rect width="300" height="420" fill="url(#g${p.id})"/>${blobs}<circle cx="150" cy="150" r="92" fill="#fff" opacity=".92"/><circle cx="150" cy="150" r="92" fill="none" stroke="#14161a" stroke-width="5"/><text x="150" y="174" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="72" fill="#14161a">${esc(ini(p.name))}</text></svg>`;
+}
+function cardHTML(x,cls){const {p,m}=x;return `<article class="card ${cls}" data-id="${p.id}" aria-label="${esc(p.name)}, ${m.sc}% match">${art(p)}<span class="pct">${m.sc}% match</span><span class="rl">${esc(ROLES[p.role].name)}</span>
+ <span class="stamp yes">CONNECT</span><span class="stamp no">PASS</span><span class="stamp sup">OFFER</span><div class="shade"></div>
+ <div class="info"><div style="display:flex;align-items:flex-end;gap:10px"><div style="flex:1"><div class="nm">${esc(p.name)}</div><div style="opacity:.85;font-size:15px">${esc(p.title)} · ${esc(p.loc)}</div></div><button class="infob" data-act="person" data-id="${p.id}" aria-label="More about ${esc(p.name)}">${ic('info')}</button></div>
+ <div class="why">${esc(m.why)}</div><div>${p.offers.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div></article>`}
+V.discover=()=>{
+ const filters=fil.role!=='all'||fil.mode!=='all';
+ if(dmode==='opps'){const opps=[...S.offers.map(o=>({...o,mine:true})),...OPPS];
+  return `<div class="dtop"><span class="logo">${batonLogo()}RELAY</span><span></span></div>${segD()}<div class="pad" style="padding-top:0">${opps.map(o=>{const p=o.mine?null:P(o.by);return `<article class="card2"><div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">${p?av(p):meAv()}<div style="flex:1"><h3>${esc(o.title)}</h3><div class="small mut">${p?esc(p.name):'Your open offer'} · due ${nice(o.deadline)}</div></div></div><p class="small"><b>Needs:</b> ${esc(o.need)}</p><p class="small" style="margin:4px 0 8px"><b>Offers:</b> ${esc(o.offer)}</p><span class="tag">${esc(o.type)}</span>${o.mine?'':`<button class="btn sm wide" style="margin-top:10px" data-act="apply" data-id="${o.id}">I can help</button>`}</article>`}).join('')}</div>`}
+ const d=deckList();
+ return `<div class="disc"><div class="dtop"><span class="logo">${batonLogo()}RELAY</span><button class="iconbtn" data-act="filters" aria-label="Filters" style="${filters?'background:var(--soft);color:var(--acc2)':''}">${ic('filter')}</button></div>${segD()}
+ <div class="deck" id="deck">${d.length?d.slice(0,2).reverse().map((x,i,arr)=>cardHTML(x,i===arr.length-1?'top':'next')).join(''):`<div class="empty" style="height:100%;justify-content:center"><h2 style="color:var(--ink)">You have seen everyone</h2><p>New people join every week. Change filters or start over.</p><div style="display:flex;gap:8px"><button class="btn sm ghost" data-act="filters">Filters</button><button class="btn sm" data-act="redeck">Start over</button></div></div>`}</div>
+ <div class="acts"><button class="act s" data-act="rewind" aria-label="Undo last swipe" style="color:var(--sun)" ${S.seen.length?'':'disabled'}>${ic('undo')}</button><button class="act" data-act="swipe" data-v="pass" aria-label="Pass" style="color:#ff5b6b" ${d.length?'':'disabled'}>${ic('x','',3)}</button><button class="act s" data-act="swipe" data-v="super" aria-label="Send a direct offer" style="color:#3d8bfd" ${d.length?'':'disabled'}>${ic('star')}</button><button class="act" data-act="swipe" data-v="like" aria-label="Connect" style="color:var(--ok)" ${d.length?'':'disabled'}>${ic('yes','',3)}</button></div></div>`;
+};
+const segD=()=>`<div class="seg" role="tablist"><button role="tab" class="${dmode==='people'?'on':''}" data-act="dmode" data-v="people">People</button><button role="tab" class="${dmode==='opps'?'on':''}" data-act="dmode" data-v="opps">Opportunities</button></div>`;
+const batonLogo=()=>`<svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="11" width="24" height="8" rx="4" fill="#ff5a36" transform="rotate(-30 15 15)"/><circle cx="7" cy="22" r="3" fill="#ffc83d"/></svg>`;
+function stamps(card,dx,dy){const q=s=>card.querySelector(s);q('.stamp.yes').style.opacity=Math.max(0,Math.min(1,dx/100));q('.stamp.no').style.opacity=Math.max(0,Math.min(1,-dx/100));q('.stamp.sup').style.opacity=Math.abs(dx)<60?Math.max(0,Math.min(1,-dy/110)):0}
+function bindDeck(){
+ const card=document.querySelector('#deck .card.top');if(!card)return;let sx=0,sy=0,dx=0,dy=0,drag=false;
+ card.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;sx=e.clientX;sy=e.clientY;dx=dy=0;card.setPointerCapture(e.pointerId);card.style.transition='none'});
+ card.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-sx;dy=e.clientY-sy;card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/16}deg)`;stamps(card,dx,dy)});
+ const end=()=>{if(!drag)return;drag=false;card.style.transition='';if(dx>100)decide('like');else if(dx<-100)decide('pass');else if(dy<-110&&Math.abs(dx)<80)decide('super');else{card.style.transform='';stamps(card,0,0)}};
+ card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);
+}
+let deciding=false;
+function decide(kind){
+ const card=document.querySelector('#deck .card.top');if(!card||deciding)return;deciding=true;const id=card.dataset.id,p=P(id);
+ stamps(card,kind==='like'?120:kind==='pass'?-120:0,kind==='super'?-140:0);
+ card.style.transform=kind==='like'?'translate(140%,-20px) rotate(24deg)':kind==='pass'?'translate(-140%,-20px) rotate(-24deg)':'translate(0,-130%)';card.style.opacity='0';
+ const nx=document.querySelector('#deck .card.next');if(nx){nx.style.transform='none';nx.style.opacity='1'}
+ setTimeout(()=>{deciding=false;S.seen.push({id,kind});if(kind!=='pass'&&!S.liked.includes(id))S.liked.push(id);render();mut('POST','/swipes',{target:id,kind});
+  if(kind==='like'){const m=match(p);if(m.b.length||m.sc>=60)showMatch(p);else toast(`Request sent to ${fn(p)}`)}
+  if(kind==='super'){openProposal(p.id)}},280);
+}
+function showMatch(p){const m=match(p);log(`You matched with ${p.name}`);save();openL('match',`<h1 style="font-size:40px;color:#fff">It’s a match</h1><p style="opacity:.9;margin:8px 0 26px;max-width:300px">You and ${esc(fn(p))} can help each other.</p><div style="display:flex;margin-bottom:24px">${meAv('xl')}<span style="margin-left:-22px">${av(p,'xl')}</span></div><p style="background:rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;max-width:320px;margin-bottom:28px">${esc(m.why)}</p><button class="btn wide" style="background:#fff;color:#14161a;max-width:320px" data-act="propose" data-id="${p.id}">Send a proposal</button><button class="btn wide" style="background:transparent;color:#fff;max-width:320px;margin-top:8px" data-act="cmatch">Keep swiping</button>`)}
+
+/* ---------- collabs ---------- */
+const STAT={incoming:'Proposal for you',outgoing:'Waiting for reply',agreement:'Confirm agreement',active:'In progress',done:'Completed',declined:'Declined'};
+V.collabs=()=>{
+ const G={active:['active','agreement'],proposals:['incoming','outgoing'],done:['done','declined']};
+ const fresh=S.liked.filter(id=>!S.collabs.some(c=>c.partner===id)).map(P).filter(Boolean);
+ const list=ctab==='offers'?[]:S.collabs.filter(c=>G[ctab].includes(c.status));
+ return `<header class="lt"><h1>Collabs</h1><button class="iconbtn" data-act="newoffer" aria-label="New collaboration offer">${ic('plus')}</button></header>
+ <div class="pad" style="padding-top:0"><h3 style="margin-bottom:10px">New matches</h3>
+ <div class="hs">${fresh.length?fresh.map(p=>`<button data-act="propose" data-id="${p.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px;width:76px">${av(p,'lg')}<span class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px">${esc(fn(p))}</span></button>`).join(''):'<p class="small mut">Swipe right in Discover to get matches.</p>'}</div></div>
+ <div class="seg">${[['active','Active'],['proposals','Proposals'],['done','Done'],['offers','My offers']].map(([k,l])=>`<button class="${ctab===k?'on':''}" data-act="ctab" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="pad" style="padding-top:0">${ctab==='offers'?(S.offers.length?S.offers.map(o=>`<article class="card2"><h3>${esc(o.title)}</h3><p class="small" style="margin-top:8px"><b>We need:</b> ${esc(o.need)}</p><p class="small"><b>We offer:</b> ${esc(o.offer)}</p><p class="small"><b>Expected result:</b> ${esc(o.deliv)}</p><p class="note" style="margin:8px 0">${esc(o.type)} · ${o.people} people · due ${nice(o.deadline)}</p><button class="btn sm ghost" data-act="deloffer" data-id="${o.id}">Close offer</button></article>`).join(''):'<div class="empty">No open offers.<button class="btn sm" data-act="newoffer">Create an offer</button></div>')
+ :list.length?`<div class="group">${list.map(c=>{const p=P(c.partner),last=c.msgs[c.msgs.length-1];return `<button class="rowi" data-act="ws" data-id="${c.id}">${av(p)}<div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${esc(c.title)}${last?' · '+esc(last.t):''}</div></div><span class="status st-${c.status}">${STAT[c.status]}</span></button>`}).join('')}</div>`:`<div class="empty">Nothing here yet.<button class="btn sm" data-act="tab" data-v="discover">Find collaborators</button></div>`}</div>`;
+};
+function agreementHTML(c){return `<div class="group"><div class="rowi"><div class="grow"><div class="s">You give</div><div>${esc(c.give)}${c.cash&&c.cashDir==='give'?` + ${esc(c.cash)} CZK`:''}</div></div></div><div class="rowi"><div class="grow"><div class="s">You receive</div><div>${esc(c.get)}${c.cash&&c.cashDir==='get'?` + ${esc(c.cash)} CZK`:''}</div></div></div><div class="rowi"><div class="grow"><div class="s">Deliverables</div><div>${esc(c.deliv)}</div></div></div><div class="rowi"><div class="grow"><div class="s">Deadline</div><div>${nice(c.deadline)}</div></div></div><div class="rowi"><div class="grow"><div class="s">Content ownership</div><div>The creator keeps ownership; ${esc(S.me.biz||S.me.name)} may use it on own channels for 12 months.</div></div></div><div class="rowi"><div class="grow"><div class="s">Cancellation</div><div>Either side can cancel with 3 days’ notice. Delivered items are not returned.</div></div></div></div><p class="note">A simple template to avoid misunderstandings, not a legally reviewed contract.</p>`}
+function wsHTML(){
+ const c=S.collabs.find(x=>x.id===ws);if(!c)return'';const p=P(c.partner),done=c.tasks.filter(t=>t.d).length,pc=Math.round(done/c.tasks.length*100);
+ const pre=['incoming','outgoing','agreement','declined'].includes(c.status);
+ const tabs=pre?[['agreement','Agreement'],['chat','Chat']]:[['chat','Chat'],['tasks','Tasks'],['agreement','Agreement']];
+ if(!tabs.some(t=>t[0]===wsTab))wsTab=tabs[0][0];
+ let body='',foot='';
+ if(wsTab==='chat'){body=`<div class="msgs" id="msgs">${c.msgs.length?c.msgs.map(m=>`<div class="msg ${m.m?'mine':''}">${esc(m.t)}<time>${esc(clock(m.at))}</time></div>`).join(''):`<div class="empty">No messages yet. Ask ${esc(fn(p))} a question.</div>`}</div>`;
+  foot=`<form id="fmsg" style="display:flex;gap:8px;flex:1"><input name="t" placeholder="Message" aria-label="Message" required autocomplete="off" style="border-radius:24px"><button class="iconbtn" style="background:var(--acc);color:#fff" aria-label="Send">${ic('send')}</button></form>`}
+ if(wsTab==='tasks'){body=`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="status st-${c.status}" style="background:var(--bg2)">${STAT[c.status]}</span><span class="small mut">${done}/${c.tasks.length} tasks · due ${nice(c.deadline)}</span></div><div class="bar" style="margin-bottom:14px"><i style="width:${pc}%"></i></div>
+  <div class="group">${c.tasks.map((t,i)=>`<label class="task ${t.d?'d':''}"><input type="checkbox" data-act="task" data-tid="${esc(t.id)}" ${t.d?'checked':''} ${c.status==='done'?'disabled':''}><span>${esc(t.t)}</span></label>`).join('')}</div>
+  ${c.status==='active'?`<form id="ftask" style="display:flex;gap:8px;margin-bottom:18px"><input name="t" placeholder="Add a task" aria-label="New task" required><button class="btn sm ghost" style="min-height:48px">Add</button></form>`:''}
+  <h3 style="margin-bottom:8px">Files</h3><div class="group">${c.files.map(f=>f.stored?`<a class="rowi" href="/api/files/${encodeURIComponent(f.id)}" download>${ic('clip')}<span class="grow t">${esc(f.name)}</span><span class="small mut">${kb(f.size)}</span></a>`:`<div class="rowi">${ic('clip')}<span class="grow t">${esc(f.name)}</span><span class="small mut">sample</span></div>`).join('')||'<div class="rowi mut small">No files yet.</div>'}</div>
+  ${c.status==='active'?`<label class="btn sm ghost">${ic('clip')}Share a file<input type="file" id="fup" hidden></label>`:''}
+  ${c.status==='done'?`<h3 style="margin:18px 0 6px">Your rating for ${esc(fn(p))}</h3><div class="stars">${[1,2,3,4,5].map(i=>`<button data-act="rate" data-v="${i}" class="${(c.rating||0)>=i?'on':''}" aria-label="${i} stars">★</button>`).join('')}</div>`:''}`;
+  foot=c.status==='active'?`<button class="btn wide" data-act="complete" ${pc===100?'':'disabled'}>${pc===100?'Confirm completion':`Finish all tasks to complete (${pc}%)`}</button>`:''}
+ if(wsTab==='agreement'){body=`<p class="small mut" style="margin-bottom:10px">${esc(c.title)} · ${esc(c.type)}</p>${agreementHTML(c)}${c.status==='agreement'?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="status st-${c.agree.me?'active':'outgoing'}" style="background:var(--bg2)">You: ${c.agree.me?'confirmed':'not confirmed'}</span><span class="status st-${c.agree.them?'active':'outgoing'}" style="background:var(--bg2)">${esc(fn(p))}: ${c.agree.them?'confirmed':'not confirmed'}</span></div>`:''}`;
+  if(c.status==='incoming')foot=`<button class="btn ghost" data-act="decline" style="flex:1">Decline</button><button class="btn ghost" data-act="counter" style="flex:1">Change</button><button class="btn" data-act="accept" style="flex:1.3">Accept</button>`;
+  if(c.status==='outgoing')foot=p.sample?`<button class="btn ghost" data-act="decline" style="flex:1">Withdraw</button><button class="btn ghost" data-act="simaccept" style="flex:1.4">Preview: they accept</button>`:`<button class="btn ghost wide" data-act="decline">Withdraw proposal</button>`;
+  if(c.status==='outgoing'&&!p.sample)body+=`<p class="mut" style="margin-top:12px">Waiting for ${esc(fn(p))} to reply. You will see their answer here.</p>`;
+  if(c.status==='agreement'&&c.agree.me&&!c.agree.them)body+=`<p class="mut" style="margin-top:12px">You confirmed. Waiting for ${esc(fn(p))} to confirm.</p>`;
+  if(c.status==='agreement'&&!c.agree.me)foot=`<button class="btn wide" data-act="confirm">I agree to these terms</button>`;
+  if(c.status==='declined')body+=`<p class="mut" style="margin-top:12px">This collaboration was declined.</p>`}
+ return `<div class="nb"><button class="back" data-act="cpush">${ic('chevL')}Collabs</button><div class="ttl">${av(p).replace('class="av ','class="av " style="width:30px;height:30px;font-size:12px;background:'+ROLES[p.role].color+'" data-x="')}<span>${esc(p.name)}</span></div><button class="right" data-act="person" data-id="${p.id}" aria-label="About ${esc(p.name)}">${ic('info')}</button></div>
+ <div class="seg" style="margin-top:10px">${tabs.map(([k,l])=>`<button class="${wsTab===k?'on':''}" data-act="wstab" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="pbody" id="pbody" style="padding-top:2px">${body}</div>${foot?`<div class="pfoot">${foot}</div>`:''}`;
+}
+function rerenderWs(){if(ws&&L.push.classList.contains('open')){const inp=$('#fmsg input'),draft=inp?inp.value:'',foc=!!inp&&document.activeElement===inp,b0=$('#pbody'),top=b0?b0.scrollTop:0,atEnd=b0?b0.scrollTop+b0.clientHeight>=b0.scrollHeight-40:true;L.push.innerHTML=wsHTML();const b=$('#pbody');if(b)b.scrollTop=wsTab==='chat'&&atEnd?b.scrollHeight:top;const ni=$('#fmsg input');if(ni){ni.value=draft;if(foc)ni.focus()}}render()}
+
+/* ---------- growth ---------- */
+V.growth=()=>{
+ const n=count(),src={};S.customers.forEach(c=>src[c.src]=(src[c.src]||0)+1);
+ const srcs=Object.entries(src).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...srcs.map(s=>s[1])),rev=S.customers.reduce((a,c)=>a+Number(c.amt||0),0);
+ return `<header class="lt"><div><h1>Growth</h1><p class="sub">Work toward your first 100. No sales are guaranteed.</p></div><button class="iconbtn" data-act="addcust" aria-label="Log a customer">${ic('plus')}</button></header>
+ <div class="pad" style="padding-top:0"><div class="card2"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:800 34px Archivo,sans-serif">${n}<span class="mut" style="font-size:16px"> / 100</span></b><span class="small mut">${S.me.base||0} before RELAY</span></div><div class="bar" style="margin-top:8px;height:10px"><i style="width:${Math.min(100,n)}%"></i></div></div>
+ <div class="g2" style="margin-bottom:12px"><div class="stat"><b>${S.customers.length}</b><span>Logged with source</span></div><div class="stat"><b style="white-space:nowrap">${rev.toLocaleString('en-GB')}</b><span>Revenue, CZK</span></div></div>
+ <div class="card2"><h3>Where customers came from</h3><p class="small mut" style="margin:4px 0 8px">${srcs.length?`${esc(srcs[0][0])} brought the most. Repeat what worked there.`:'Log customers to see sources.'}</p>${srcs.map(([k,v])=>`<div class="hbar"><span>${esc(k)}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b>${v}</b></div>`).join('')}</div>
+ <div class="sec"><h2>Growth missions</h2></div>
+ ${MISSIONS.map(m=>{const v=mProg(m),done=v>=m.target;return `<article class="card2" ${done?'style="box-shadow:inset 0 0 0 2px var(--ok)"':''}><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(m.title)}</h3>${done?'<span class="badge" style="background:var(--ok)">Done</span>':''}</div><p class="small" style="margin:4px 0 10px">${esc(m.goal)}</p><div class="bar"><i style="width:${Math.min(100,v/m.target*100)}%;${done?'background:var(--ok)':''}"></i></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;min-height:36px"><span class="small">${Math.min(v,m.target)} of ${m.target}</span>${m.kind==='manual'?`<span class="stepper"><button data-act="mm" data-id="${m.id}" data-v="-1" aria-label="Decrease ${esc(m.title)}">−</button><button data-act="mm" data-id="${m.id}" data-v="1" aria-label="Increase ${esc(m.title)}">+</button></span>`:'<span class="note">counts paying customers</span>'}</div><p class="note" style="margin-top:6px">Tip: ${esc(m.tip)}</p></article>`}).join('')}
+ <div class="sec"><h2>Latest customers</h2></div>
+ <div class="group">${S.customers.slice().reverse().slice(0,8).map(c=>`<div class="rowi"><div class="grow"><div class="t">${esc(c.name)}</div><div class="s">via ${esc(c.src)} · ${nice(c.date)}</div></div><span style="white-space:nowrap">${esc(c.amt)} CZK</span><button class="iconbtn" style="width:36px;height:36px;color:var(--bad)" data-act="delcust" data-id="${c.id}" aria-label="Remove ${esc(c.name)}">${ic('x')}</button></div>`).join('')||'<div class="empty">No customers logged yet.<button class="btn sm" data-act="addcust">Log your first customer</button></div>'}</div></div>`;
+};
+
+/* ---------- learn ---------- */
+V.learn=()=>{
+ const r=S.tests.basics;
+ return `<header class="lt"><div><h1>Learn</h1><p class="sub">Short beginner tests, a different one for each role.</p></div></header>
+ <div class="pad" style="padding-top:0">
+ ${S.beginner?`<div style="margin-bottom:8px">${setsHTML()}</div>`:''}
+ <div class="card2" style="background:#14161a;color:#fff"><h2>New here? Find your role</h2><p style="color:#c9cdd3;margin:6px 0 12px;font-size:15px">Four quick questions suggest whether you are a founder, creator, marketer or community partner.</p>${r?`<p style="margin-bottom:12px"><span class="badge" style="background:var(--sun);color:#14161a">Your result: ${esc(ROLES[r.role].name)}</span></p>`:''}<button class="btn sm" data-act="quiz" data-id="basics">${r?'Retake':'Start'} the role finder</button></div>
+ <div class="sec"><h2>Roles and their tests</h2></div>
+ <div class="g2">${Object.entries(ROLES).map(([k,ro])=>{const t=S.tests[k];return `<button class="role-card" style="background:${ro.color}" data-act="quiz" data-id="${k}"><div style="display:flex;justify-content:space-between;width:100%;gap:4px"><h3>${ro.name}</h3></div>${S.me.roles.includes(k)?'<span class="badge">Your role</span>':''}<p style="font-size:13px;line-height:1.35">${ro.does}</p><span style="margin-top:auto;font-size:13px;font-weight:700">${t?`Best ${t.best}/${t.total} · Retake`:`${QUIZ[k].qs.length} questions · Start`} ›</span></button>`}).join('')}</div>
+ <div class="sec"><h2>Beginner guide</h2></div>
+ <div class="group">${BASICS.map((b,i)=>`<details data-i="${i}" ${S.read.includes(i)?'':''}><summary>${S.read.includes(i)?'✓ ':''}${b[0]}</summary><p class="mut" style="padding-bottom:12px;font-size:15px">${b[1]}</p></details>`).join('')}</div></div>`;
+};
+function quizHTML(){
+ const Q=QUIZ[qz.k],n=Q.qs.length;
+ const top=`<div class="nb" style="border:0"><button class="back" data-act="ccover" aria-label="Close test">${ic('x')}</button><div class="ttl"><span>${esc(Q.title)}</span></div><span class="right note">${Math.min(qz.i+1,n)}/${n}</span></div><div class="steps">${Q.qs.map((_,i)=>`<i class="${i<qz.i||(i===qz.i&&qz.ans!=null)?'on':''}"></i>`).join('')}</div>`;
+ if(qz.i>=n){
+  if(!qz.result)return top+`<div class="pbody" style="display:flex;align-items:center;justify-content:center"><p class="mut" aria-live="polite">Checking your answers…</p></div>`;
+
+  if(Q.finder){const role=qz.result.role;const r=ROLES[role];
+   return top+`<div class="pbody"><p class="mut" style="margin:10px 0 8px">Your suggested role</p><div class="role-card" style="background:${r.color};min-height:0;margin-bottom:14px"><h1>${r.name}</h1><p>${r.does}</p></div><p class="mut">You can hold more than one role. Next, take the ${r.name.toLowerCase()} test.</p></div><div class="pfoot" style="flex-direction:column">${S.me.roles.includes(role)?'':`<button class="btn ghost wide" data-act="addrole" data-v="${role}">Add ${r.name} to my profile</button>`}<button class="btn wide" data-act="quiz" data-id="${role}">Take the ${r.name} test</button></div>`}
+  qz.score=qz.result.score;const pct=qz.score/n;
+  return top+`<div class="pbody" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div class="big" style="color:var(--acc)">${qz.score}<small>/${n}</small></div><h2>${pct===1?'Perfect score':pct>=.6?'Good start':'Keep going'}</h2><p class="mut" style="max-width:300px">${pct===1?'You know the essentials of this role.':pct>=.6?'Review the questions you missed and try again.':'Read the beginner guide, then retake the test. Everyone starts here.'}</p>${pct>=.8?`<span class="badge" style="background:var(--sun);color:#14161a">Badge earned: ${esc(Q.title)}</span>`:''}</div><div class="pfoot"><button class="btn ghost" style="flex:1" data-act="quiz" data-id="${qz.k}">Retake</button><button class="btn" style="flex:1" data-act="ccover">Done</button></div>`;
+ }
+ const q=Q.qs[qz.i];
+ return top+`<div class="pbody"><h2 style="font-size:24px;margin:14px 0 18px">${esc(q.q)}</h2>${q.a.map((a,i)=>{let cls='',mk=String.fromCharCode(65+i);if(qz.ans!=null&&!Q.finder){if(i===q.c){cls='right';mk='✓'}else if(i===qz.ans){cls='wrong';mk='✕'}}return `<button class="opt ${cls}" data-act="ans" data-v="${i}" ${qz.ans!=null?'disabled':''}><span class="mk">${mk}</span><span>${esc(a)}</span></button>`}).join('')}
+ ${qz.ans!=null&&!Q.finder?`<div class="explain"><b>${qz.ans===q.c?'Correct.':'Not quite.'}</b> ${esc(q.e)}</div>`:''}</div>${qz.ans!=null&&!Q.finder?`<div class="pfoot"><button class="btn wide" data-act="next">${qz.i+1<n?'Next question':'See result'}</button></div>`:''}`;
+}
+
+/* ---------- forms ---------- */
+function openProposal(pid,opp){
+ if(locked()){lockSheet();return}
+ const p=P(pid),m=match(p);
+ sheet('New proposal',`<div style="display:flex;gap:12px;align-items:center;margin:6px 0 12px">${av(p)}<div><b>${esc(p.name)}</b><div class="small mut">${esc(m.why)}</div></div></div>
+ <form id="fprop" data-id="${p.id}">
+ <div class="field"><label class="l" for="f-title">Title</label><input id="f-title" name="title" required value="${esc(opp?opp.title:`${S.me.biz||S.me.name} × ${fn(p)}`)}"></div>
+ <div class="field"><label class="l" for="f-give">You give</label><textarea id="f-give" name="give" required>${esc(S.me.offers.filter(t=>p.needs.includes(t)).join(', ')||S.me.offers[0]||'')}</textarea></div>
+ <div class="field"><label class="l" for="f-get">You receive</label><textarea id="f-get" name="get" required>${esc(m.a.join(', ')||(opp?opp.offer:''))}</textarea></div>
+ <div class="field"><label class="l" for="f-deliv">Deliverables, separated by commas</label><input id="f-deliv" name="deliv" required placeholder="3 vertical videos, raw files"></div>
+ <div class="field"><label class="l" for="f-type">Exchange type</label><select id="f-type" name="type">${EXCHANGE.map(e=>`<option ${opp&&opp.type===e?'selected':''}>${e}</option>`).join('')}</select></div>
+ <div class="g2"><div class="field"><label class="l" for="f-dl">Deadline</label><input id="f-dl" name="deadline" type="date" required value="${addDays(21)}" min="${today()}"></div><div class="field"><label class="l" for="f-cash">Cash, CZK</label><input id="f-cash" name="cash" type="number" inputmode="numeric" min="0" value="0"></div></div>
+ <p class="note">You decide what is fair. Cash and non-cash can be combined. Both sides must agree before it starts.</p></form>`,'Send','fprop');
+}
+function openOffer(){
+ sheet('New offer',`<form id="foffer"><div class="field"><label class="l" for="o-t">Collaboration title</label><input id="o-t" name="title" required placeholder="Help us launch our brand"></div>
+ <div class="field"><label class="l" for="o-n">What help is needed</label><textarea id="o-n" name="need" required placeholder="One content creator, one photographer…"></textarea></div>
+ <div class="field"><label class="l" for="o-o">What you offer in return</label><textarea id="o-o" name="offer" required placeholder="Free products, portfolio rights, a discount code…"></textarea></div>
+ <div class="field"><label class="l" for="o-d">Expected result</label><input id="o-d" name="deliv" required></div>
+ <div class="field"><label class="l" for="o-ty">Exchange type</label><select id="o-ty" name="type">${EXCHANGE.map(e=>`<option>${e}</option>`).join('')}</select></div>
+ <div class="g2"><div class="field"><label class="l" for="o-p">People needed</label><input id="o-p" name="people" type="number" inputmode="numeric" min="1" value="1"></div><div class="field"><label class="l" for="o-dl">Deadline</label><input id="o-dl" name="deadline" type="date" value="${addDays(21)}" min="${today()}"></div></div>
+ <div class="field"><label class="l" for="o-r">Other requirements</label><input id="o-r" name="req" placeholder="Optional"></div></form>`,'Publish','foffer');
+}
+function personSheet(id){const p=P(id),m=match(p);sheet(esc(p.name),`<div style="display:flex;gap:14px;align-items:center;margin:6px 0 12px">${av(p,'lg')}<div><span class="score">${m.sc}% match</span><p class="small mut" style="margin-top:6px">${esc(ROLES[p.role].name)} · ${esc(p.loc)} · ${p.mode==='both'?'online & in person':esc(p.mode)}</p><p class="small mut">${p.collabs} collaborations · ${p.rating!=null?'★ '+p.rating:'No ratings yet'}${p.sample?' · <b>Sample profile</b>':''}</p></div></div>
+ <div class="explain" style="margin-bottom:12px">${esc(m.why)}</div><p style="margin-bottom:14px">${esc(p.bio)}</p>
+ <p class="gh" style="padding:0">Offers</p><div style="margin-bottom:10px">${p.offers.map(t=>`<span class="tag offer">${esc(t)}</span>`).join('')}</div><p class="gh" style="padding:0">Looking for</p><div style="margin-bottom:10px">${p.needs.map(t=>`<span class="tag need">${esc(t)}</span>`).join('')}</div><p class="small mut" style="margin-bottom:16px">Industries: ${p.ind.map(esc).join(', ')}</p>
+ <button class="btn wide" data-act="propose" data-id="${p.id}">Send a proposal</button>`)}
+function profileHTML(){
+ const m=S.me,tp=k=>`<div class="chips" style="padding:12px 14px">${TAGS.map(t=>`<button type="button" class="chip ${m[k].includes(t)?'on':''}" data-act="ptag" data-k="${k}" data-v="${esc(t)}" aria-pressed="${m[k].includes(t)}">${esc(t)}</button>`).join('')}</div>`;
+ const inp=(k,l,t='text',x='')=>`<div class="rowi" style="flex-direction:column;align-items:stretch;gap:4px"><label class="s" for="pp-${k}">${l}</label><input id="pp-${k}" name="${k}" type="${t}" value="${esc(m[k])}" ${x} style="border:0;padding:0;min-height:30px;background:transparent"></div>`;
+ return `<div class="nb"><button class="back" data-act="cpush">${ic('chevL')}Back</button><div class="ttl"><span>Profile</span></div><button class="right" type="submit" form="pform">Save</button></div>
+ <div class="pbody"><div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 16px">${meAv('lg')}<h2>${esc(m.name)}</h2><p class="small mut">${esc(m.roles.map(r=>ROLES[r].name).join(' · '))}</p></div>
+ <form id="pform"><p class="gh">About you</p><div class="group">${inp('name','Name','text','required autocomplete="name"')}${inp('loc','Location','text','autocomplete="address-level2"')}${inp('skills','Skills and experience')}<div class="rowi" style="flex-direction:column;align-items:stretch;gap:4px"><label class="s" for="pp-intro">Short introduction</label><textarea id="pp-intro" name="intro" style="border:0;padding:0;background:transparent;min-height:60px">${esc(m.intro)}</textarea></div><div class="rowi"><label class="grow" for="pp-mode">Collaboration</label><select id="pp-mode" name="mode" style="width:auto;border:0;background:transparent;min-height:36px"><option value="both" ${m.mode==='both'?'selected':''}>Online & in person</option><option value="online" ${m.mode==='online'?'selected':''}>Online</option><option value="in-person" ${m.mode==='in-person'?'selected':''}>In person</option></select></div></div>
+ <p class="gh">Roles</p><div class="group"><div class="chips" style="padding:12px 14px">${Object.entries(ROLES).map(([k,r])=>`<button type="button" class="chip ${m.roles.includes(k)?'on':''}" data-act="prole" data-v="${k}" aria-pressed="${m.roles.includes(k)}">${r.name}</button>`).join('')}</div></div>
+ ${isF()?`<p class="gh">Business</p><div class="group">${inp('biz','Business name')}<div class="rowi" style="flex-direction:column;align-items:stretch;gap:4px"><label class="s" for="pp-product">Product or service</label><textarea id="pp-product" name="product" style="border:0;padding:0;background:transparent;min-height:50px">${esc(m.product)}</textarea></div><div class="rowi" style="flex-direction:column;align-items:stretch;gap:4px"><label class="s" for="pp-icp">Ideal customer</label><textarea id="pp-icp" name="icp" style="border:0;padding:0;background:transparent;min-height:50px">${esc(m.icp)}</textarea></div>${inp('base','Customers before RELAY','number','min="0" inputmode="numeric"')}${inp('budget','Marketing budget, CZK','number','min="0" inputmode="numeric"')}${inp('link','Website or social link','url','placeholder="Optional"')}${inp('goal','Main growth objective')}</div>`:''}
+ <p class="gh">What I can offer</p><div class="group">${tp('offers')}</div><p class="gh">What I am looking for</p><div class="group">${tp('needs')}</div></form>
+ <div class="group"><button class="rowi" data-act="restart"><span class="grow">Redo onboarding</span>${ic('chevR','ic chev')}</button><button class="rowi" data-act="lvl"><span class="grow">Beginner mode</span><span class="mut small">${S.beginner?'On':'Off'}</span></button>${S.account.demo?'<button class="rowi" data-act="askreset" style="color:var(--bad)"><span class="grow">Reset sample data</span></button>':''}</div>
+ <div class="group"><div class="rowi"><span class="grow s">${S.account.demo?'Exploring the private demo':'Signed in as '+esc(S.account.email)}</span></div><button class="rowi" data-act="logout" style="color:var(--bad)"><span class="grow">Log out</span></button></div></div>`;
+}
+
+/* ---------- onboarding ---------- */
+// Answers live in a draft (ob.me) until Finish, so live updates cannot overwrite them mid-way.
+function startOb(){ob={step:0,roles:[...S.me.roles],level:S.beginner===false?0:1,me:JSON.parse(JSON.stringify(S.me))};openL('cover',obHTML())}
+const obKeys=()=>['roles','level','about','match',...(ob.roles.includes('founder')?['biz']:[])];
+function obHTML(){
+ const keys=obKeys(),total=keys.length,k=keys[ob.step],m=ob.me,last=ob.step===total-1;
+ const top=`<div class="nb" style="border:0">${ob.step?`<button class="back" data-act="obback">${ic('chevL')}Back</button>`:'<span></span>'}<span></span><button class="right" data-act="obskip">Skip</button></div><div class="steps">${Array.from({length:total},(_,i)=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div>`;
+ const chk=(name,list,val,lab)=>`<label class="chip ${list.includes(val)?'on':''}" style="cursor:pointer"><input type="checkbox" name="${name}" value="${esc(val)}" ${list.includes(val)?'checked':''} style="position:absolute;opacity:0;width:1px;height:1px;min-height:0">${esc(lab||val)}</label>`;
+ let b='';
+ if(k==='roles')b=`<div style="text-align:center;margin:8px 0 18px">${batonLogo().replace('width="26" height="26"','width="56" height="56"')}<h1 style="margin-top:8px">Welcome to RELAY</h1><p class="mut" style="margin-top:6px">What are you here to do? Pick one or more.</p></div><div class="pick">${Object.entries(ROLES).map(([k,r])=>`<button type="button" class="${ob.roles.includes(k)?'on':''}" data-act="obrole" data-v="${k}" aria-pressed="${ob.roles.includes(k)}"><span class="av" style="background:${r.color}">${r.icon}</span><span><b style="display:block;line-height:1.25">${r.line}</b><span class="small mut">${r.name}</span></span><span class="check">${ob.roles.includes(k)?ic('yes','',3).replace('class=""','width="16" height="16"'):''}</span></button>`).join('')}</div><form id="fob"></form>`;
+ if(k==='level')b=`<h1 style="margin:10px 0 4px">How experienced are you?</h1><p class="mut" style="margin-bottom:18px">Beginners get a short starter set for each role they chose: a test and a few first steps. Sending proposals unlocks when you pass your role test.</p><form id="fob"><div class="pick">${[[1,'I am just starting','Guide me with starter sets for my roles.'],[0,'I have some experience','Skip the starter sets. I can still take any test in Learn.']].map(([v,t,d])=>`<button type="button" class="${(ob.level??1)===v?'on':''}" data-act="oblevel" data-v="${v}" aria-pressed="${(ob.level??1)===v}"><span class="av" style="background:${v?'#ffd166':'#8ecae6'}">${v?'B':'E'}</span><span><b style="display:block">${t}</b><span class="small mut">${d}</span></span><span class="check">${(ob.level??1)===v?ic('yes','',3).replace('class=""','width="16" height="16"'):''}</span></button>`).join('')}</div></form>`;
+ if(k==='about')b=`<h1 style="margin:10px 0 4px">Who are you?</h1><p class="mut" style="margin-bottom:18px">No website, business or big following needed.</p><form id="fob"><div class="field"><label class="l" for="o-name">Name</label><input id="o-name" name="name" required maxlength="80" autocomplete="name" value="${esc(m.name)}"></div><div class="field"><label class="l" for="o-intro">Short introduction</label><textarea id="o-intro" name="intro" maxlength="600">${esc(m.intro)}</textarea></div><div class="g2"><div class="field"><label class="l" for="o-loc">Location</label><input id="o-loc" name="loc" maxlength="80" autocomplete="address-level2" value="${esc(m.loc)}"></div><div class="field"><label class="l" for="o-mode">Collaborate</label><select id="o-mode" name="mode"><option value="both">Both</option><option value="online" ${m.mode==='online'?'selected':''}>Online</option><option value="in-person" ${m.mode==='in-person'?'selected':''}>In person</option></select></div></div><div class="field"><label class="l" for="o-skills">Skills and experience</label><input id="o-skills" name="skills" maxlength="200" value="${esc(m.skills)}"></div><label class="l">Interests and industries</label><div class="chips">${INDUSTRIES.map(i=>chk('ind',m.ind,i)).join('')}</div></form>`;
+ if(k==='match')b=`<h1 style="margin:10px 0 4px">Offer and need</h1><p class="mut" style="margin-bottom:18px">This powers your matches. Complementary needs beat popularity.</p><form id="fob"><label class="l">I can offer</label><div class="chips" style="margin-bottom:18px">${TAGS.map(t=>chk('offers',m.offers,t)).join('')}</div><label class="l">I am looking for</label><div class="chips">${TAGS.map(t=>chk('needs',m.needs,t)).join('')}</div></form>`;
+ if(k==='biz')b=`<h1 style="margin:10px 0 4px">Your business</h1><p class="mut" style="margin-bottom:18px">Just made your first product? That is enough.</p><form id="fob"><div class="field"><label class="l" for="o-biz">Business name</label><input id="o-biz" name="biz" maxlength="80" value="${esc(m.biz)}" required></div><div class="field"><label class="l" for="o-product">Product or service</label><textarea id="o-product" name="product" maxlength="600">${esc(m.product)}</textarea></div><div class="field"><label class="l" for="o-icp">Ideal customer</label><textarea id="o-icp" name="icp" maxlength="600">${esc(m.icp)}</textarea></div><div class="g2"><div class="field"><label class="l" for="o-base">Current customers</label><input id="o-base" name="base" type="number" inputmode="numeric" min="0" value="${esc(m.base)}"></div><div class="field"><label class="l" for="o-budget">Budget, CZK</label><input id="o-budget" name="budget" type="number" inputmode="numeric" min="0" value="${esc(m.budget)}"></div></div><div class="field"><label class="l" for="o-link">Website or social link</label><input id="o-link" name="link" maxlength="200" value="${esc(m.link)}" placeholder="Optional"></div><div class="field"><label class="l" for="o-goal">Main growth objective</label><input id="o-goal" name="goal" maxlength="200" value="${esc(m.goal)}"></div></form>`;
+ return top+`<div class="pbody">${b}</div><div class="pfoot"><button class="btn wide" type="submit" form="fob" ${ob.roles.length?'':'disabled'}>${last?'Finish':'Continue'}</button></div>`;
+}
+function obNext(f){
+ const fd=new FormData(f),d=Object.fromEntries(fd),keys=obKeys(),k=keys[ob.step],m=ob.me;
+ if(k==='roles')m.roles=[...ob.roles];
+ if(k==='about')Object.assign(m,{name:d.name,intro:d.intro,loc:d.loc,mode:d.mode,skills:d.skills,ind:fd.getAll('ind')});
+ if(k==='match'){m.offers=fd.getAll('offers');m.needs=fd.getAll('needs')}
+ if(k==='biz')Object.assign(m,{biz:d.biz,link:d.link,product:d.product,icp:d.icp,base:Number(d.base||0),budget:d.budget||'0',goal:d.goal});
+ if(ob.step>=keys.length-1){finishOb();return}
+ ob.step++;L.cover.innerHTML=obHTML();L.cover.querySelector('.pbody').scrollTop=0;
+}
+async function finishOb(){
+ const m=ob.me,btn=L.cover.querySelector('.pfoot .btn');
+ if(!(m.name||'').trim()){ob.step=obKeys().indexOf('about');L.cover.innerHTML=obHTML();toast('Add your name to finish.',true);return}
+ if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='Saving…'}
+ const j=await mut('PATCH','/me',{name:m.name,intro:m.intro,loc:m.loc,mode:m.mode,skills:m.skills,ind:m.ind,offers:m.offers,needs:m.needs,roles:m.roles.length?m.roles:['founder'],biz:m.biz,product:m.product,icp:m.icp,base:Number(m.base||0),budget:m.budget||'0',link:m.link,goal:m.goal,beginner:!!(ob.level??1),onboarded:true});
+ if(!j){if(btn){btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent='Finish'}return}
+ closeL('cover');ob=null;lastLeft=null;go('home');if(S.beginner)openL('cover',starterCover());else toast('Profile ready. Here are your matches.');
+}
+
+/* ---------- events ---------- */
+const CP=p=>`/collabs/${encodeURIComponent(ws)}${p}`;
+function finishQuiz(){
+ const k=qz.k,answers=[...qz.answers];qz.result=null;
+ mut('POST','/tests/'+k,{answers}).then(j=>{if(!qz||qz.k!==k)return;if(!j){closeL('cover');return}qz.result=j.result;L.cover.innerHTML=quizHTML()});
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');
+ if(!b){if(e.target===L.sheet)closeL('sheet');return}
+ const a=b.dataset.act,id=b.dataset.id,v=b.dataset.v,c=ws&&S&&S.collabs.find(x=>x.id===ws);
+ if(b.tagName==='A')e.preventDefault();
+ switch(a){
+  case 'tab':closeL('match');go(v);break;
+  case 'profile':ws=null;openL('push',profileHTML());break;
+  case 'cpush':closeL('push');break;
+  case 'csheet':closeL('sheet');break;
+  case 'ccover':closeL('cover');render();break;
+  case 'cmatch':closeL('match');break;
+  case 'person':personSheet(id);break;
+  case 'propose':closeL('match');closeL('sheet');openProposal(id);break;
+  case 'apply':{const o=OPPS.find(x=>x.id===id);if(o)openProposal(o.by,o);break}
+  case 'newoffer':openOffer();break;
+  case 'dmode':dmode=v;render();break;
+  case 'swipe':decide(v);break;
+  case 'rewind':{if(!S.seen.length)break;const last=S.seen.pop();if(last.kind!=='pass'&&!S.collabs.some(x=>x.partner===last.id))S.liked=S.liked.filter(x=>x!==last.id);render();mut('POST','/swipes/undo');break}
+  case 'redeck':S.seen=[];render();mut('DELETE','/swipes');break;
+  case 'filters':sheet('Filters',`<p class="gh" style="padding:0">Role</p><div class="chips" style="margin-bottom:16px">${[['all','Everyone'],['founder','Founders'],['creator','Creators'],['marketer','Marketers'],['community','Communities']].map(([k,l])=>`<button class="chip ${fil.role===k?'on':''}" data-act="frole" data-v="${k}">${l}</button>`).join('')}</div><p class="gh" style="padding:0">Availability</p><div class="chips" style="margin-bottom:16px">${[['all','Any'],['online','Online'],['in-person','In person']].map(([k,l])=>`<button class="chip ${fil.mode===k?'on':''}" data-act="fmode" data-v="${k}">${l}</button>`).join('')}</div><p class="note">Cards are ranked by how well needs and offers fit, never by follower count. Profiles marked “Sample” are examples.</p>`);break;
+  case 'frole':fil.role=v;b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render();break;
+  case 'fmode':fil.mode=v;b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render();break;
+  case 'ctab':ctab=v;render();break;
+  case 'deloffer':mut('DELETE','/offers/'+encodeURIComponent(id)).then(j=>j&&toast('Offer closed'));break;
+  case 'ws':ws=id;wsTab='';openL('push',wsHTML());{const bd=$('#pbody');if(bd&&wsTab==='chat')bd.scrollTop=bd.scrollHeight}break;
+  case 'wstab':wsTab=v;rerenderWs();break;
+  case 'accept':busy(b,'Accepting…',()=>mut('POST',CP('/accept')).then(j=>j&&toast('Accepted. Confirm the agreement to start.')));break;
+  case 'decline':busy(b,'…',()=>mut('POST',CP('/decline')));break;
+  case 'simaccept':busy(b,'…',()=>mut('POST',CP('/simulate-accept')));break;
+  case 'counter':sheet('Suggest changes',`<form id="fcounter"><div class="field"><label class="l" for="k-give">You give</label><textarea id="k-give" name="give" maxlength="600" required>${esc(c.give)}</textarea></div><div class="field"><label class="l" for="k-get">You receive</label><textarea id="k-get" name="get" maxlength="600" required>${esc(c.get)}</textarea></div><div class="field"><label class="l" for="k-dl">Deadline</label><input id="k-dl" type="date" name="deadline" required value="${esc(c.deadline)}"></div><div class="field"><label class="l" for="k-n">Note</label><input id="k-n" name="note" maxlength="300" placeholder="Why the change?"></div></form>`,'Send','fcounter');break;
+  case 'confirm':busy(b,'Confirming…',()=>mut('POST',CP('/confirm')).then(j=>{if(!j)return;if(j.activated){wsTab='tasks';rerenderWs();toast('Agreement confirmed. Workspace is open.')}else toast(`Confirmed. Waiting for ${fn(P(c.partner))}.`)}));break;
+  case 'complete':busy(b,'Completing…',()=>mut('POST',CP('/complete')).then(j=>j&&toast('Done. Leave a rating.')));break;
+  case 'rate':c.rating=Number(v);rerenderWs();mut('POST',CP('/rate'),{stars:Number(v)}).then(j=>j&&toast('Thanks for the rating'));break;
+  case 'mm':S.manual[id]=Math.max(0,(S.manual[id]||0)+Number(v));render();mut('POST','/missions/'+encodeURIComponent(id),{delta:Number(v)});break;
+  case 'addcust':sheet('Log a customer',`<form id="fcust"><div class="field"><label class="l" for="u-name">Name or initials</label><input id="u-name" name="name" required maxlength="80" autocomplete="off"></div><div class="field"><label class="l" for="u-src">Where they came from</label><select id="u-src" name="src">${[...new Set(S.collabs.filter(c=>c.status!=='declined').map(c=>P(c.partner)?.name).filter(Boolean))].map(n=>`<option>${esc(n)}</option>`).join('')}<option>Instagram</option><option>TikTok</option><option>Friends & family</option><option>Market stall</option><option>Other</option></select></div><div class="field"><label class="l" for="u-amt">Amount, CZK</label><input id="u-amt" name="amt" type="number" inputmode="numeric" min="0" value="390"></div><p class="note">Tying each sale to a source shows which collaborations work.</p></form>`,'Add','fcust');break;
+  case 'delcust':mut('DELETE','/customers/'+encodeURIComponent(id)).then(j=>j&&toast('Customer removed'));break;
+  case 'quiz':closeL('sheet');qz={k:id,i:0,score:0,ans:null,answers:[]};openL('cover',quizHTML());break;
+  case 'ans':{const Q=QUIZ[qz.k],n=Number(v);qz.answers.push(n);if(Q.finder){qz.i++;if(qz.i>=Q.qs.length)finishQuiz()}else{qz.ans=n;if(n===Q.qs[qz.i].c)qz.score++}L.cover.innerHTML=quizHTML();break}
+  case 'next':qz.i++;qz.ans=null;if(qz.i>=QUIZ[qz.k].qs.length)finishQuiz();L.cover.innerHTML=quizHTML();break;
+  case 'addrole':if(S.me.roles.includes(v))break;busy(b,'Adding…',()=>mut('PATCH','/me',{roles:[...S.me.roles,v]}).then(j=>{if(!j)return;toast(`${ROLES[v].name} added to your roles`);if(qz)L.cover.innerHTML=quizHTML()}));break;
+  case 'prole':{const r=[...S.me.roles];if(r.includes(v)){if(r.length<2){toast('Keep at least one role.',true);break}r.splice(r.indexOf(v),1)}else r.push(v);S.me.roles=r;render();L.push.innerHTML=profileHTML();mut('PATCH','/me',{roles:r});break}
+  case 'ptag':{const k=b.dataset.k,arr=[...S.me[k]],i=arr.indexOf(v);i>=0?arr.splice(i,1):arr.push(v);S.me[k]=arr;b.classList.toggle('on');b.setAttribute('aria-pressed',arr.includes(v));mut('PATCH','/me',{[k]:arr});break}
+  case 'askreset':sheet('Reset sample data?',`<p class="mut" style="margin-bottom:16px">Your profile, collaborations, customers and test scores go back to the sample. This cannot be undone.</p><button class="btn wide" style="background:var(--bad)" data-act="reset">Reset everything</button><button class="btn wide ghost" style="margin-top:8px" data-act="csheet">Cancel</button>`);break;
+  case 'reset':busy(b,'Resetting…',()=>mut('POST','/me/reset').then(j=>{if(!j)return;closeL('sheet');closeL('push');lastLeft=null;go('home');toast('Sample data restored')}));break;
+  case 'restart':closeL('push');startOb();break;
+  case 'obrole':ob.roles.includes(v)?ob.roles.splice(ob.roles.indexOf(v),1):ob.roles.push(v);L.cover.innerHTML=obHTML();break;
+  case 'obback':ob.step=Math.max(0,ob.step-1);L.cover.innerHTML=obHTML();break;
+  case 'obskip':finishOb();break;
+  case 'oblevel':ob.level=Number(v);L.cover.innerHTML=obHTML();break;
+  case 'demo':busy(b,'Opening the demo…',()=>api('POST','/auth/demo').then(j=>{apply(j.state);closeL('cover');tab='home';afterLogin();toast('Exploring as Alex, a beginner founder (sample)')}).catch(e=>toast(e.message,true)));break;
+  case 'authmode':openL('cover',authHTML(v));break;
+  case 'social':toast(`${v} sign-in is not set up yet. Use email for now.`);break;
+  case 'pwshow':{const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';break}
+  case 'logout':api('POST','/auth/logout').catch(()=>{}).finally(toAuth);break;
+  case 'lvl':{const nb=!S.beginner;S.beginner=nb;lastLeft=null;render();L.push.innerHTML=profileHTML();toast(nb?'Beginner mode on':'Beginner mode off');mut('PATCH','/me',{beginner:nb});break}
+  case 'starter':openL('cover',starterCover());break;
+  case 'pledge':pledgeSheet();break;
+  case 'reload':location.reload();break;
+  case 'sgo':{if(b.getAttribute('aria-disabled'))break;const [w,x]=v.split(':');closeL('cover');closeL('sheet');
+   if(w==='quiz'){qz={k:x,i:0,score:0,ans:null,answers:[]};openL('cover',quizHTML())}
+   else if(w==='tab'){dmode='people';go(x)}
+   else if(w==='profile'){ws=null;openL('push',profileHTML())}
+   else if(w==='newoffer')openOffer();
+   else if(w==='pledge')pledgeSheet();
+   break}
+ }
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.act==='task'){const c=S.collabs.find(x=>x.id===ws),task=c&&c.tasks.find(x=>x.id===t.dataset.tid);if(!task)return;task.d=t.checked;rerenderWs();mut('PATCH',CP('/tasks/'+encodeURIComponent(task.id)),{done:t.checked})}
+ if(t.id==='fup'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>5*1024*1024){toast('Files can be up to 5 MB.',true);return}
+  toast('Uploading '+f.name+'…');mut('POST',CP('/files'),f,{headers:{'x-file-name':encodeURIComponent(f.name)}}).then(j=>j&&toast('File shared'))}
+ if(t.closest('#fob')&&t.type==='checkbox')t.parentNode.classList.toggle('on',t.checked);
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),c=ws&&S&&S.collabs.find(x=>x.id===ws);
+ const btn=e.submitter;
+ if(f.id==='fprop'){const p=P(f.dataset.id);busy(btn,'Sending…',()=>mut('POST','/collabs',{partner:p.id,title:d.title,give:d.give,get:d.get,deliv:d.deliv,type:d.type,deadline:d.deadline,cash:Number(d.cash||0)},{form:f}).then(j=>{if(!j)return;closeL('sheet');ctab='proposals';if(tab!=='discover')go('collabs');toast(`Proposal sent to ${fn(p)}`)}))}
+ if(f.id==='foffer'){busy(btn,'Publishing…',()=>mut('POST','/offers',{title:d.title,need:d.need,offer:d.offer,deliv:d.deliv,type:d.type,people:Number(d.people||1),deadline:d.deadline,req:d.req},{form:f}).then(j=>{if(!j)return;closeL('sheet');ctab='offers';go('collabs');toast('Offer published')}))}
+ if(f.id==='fcounter'){busy(btn,'Sending…',()=>mut('POST',CP('/counter'),{give:d.give,get:d.get,deadline:d.deadline,note:d.note},{form:f}).then(j=>{if(!j)return;closeL('sheet');toast('Counteroffer sent')}))}
+ if(f.id==='fmsg'){const t=(d.t||'').trim();if(!t)return;f.querySelector('input').value='';c.msgs.push({m:1,t,at:Date.now()});wsTab='chat';rerenderWs();mut('POST',CP('/messages'),{text:t})}
+ if(f.id==='ftask'){busy(btn,'…',()=>mut('POST',CP('/tasks'),{text:d.t},{form:f}))}
+ if(f.id==='fcust'){busy(btn,'Adding…',()=>mut('POST','/customers',{name:d.name,src:d.src,amt:Number(d.amt||0)},{form:f}).then(j=>{if(!j)return;closeL('sheet');const n=count(),hit=MISSIONS.find(m=>m.kind==='customers'&&m.target===n);toast(hit?`Mission complete: ${hit.title}!`:`Customer logged · ${n}/100`)}))}
+ if(f.id==='pform'){const body={};['name','intro','loc','mode','skills','biz','product','icp','base','budget','link','goal'].forEach(k=>{if(k in d)body[k]=k==='base'?Number(d[k]||0):d[k]});
+  busy(btn,'Saving…',()=>mut('PATCH','/me',body,{form:f}).then(j=>{if(!j)return;L.push.innerHTML=profileHTML();toast('Profile saved')}))}
+ if(f.id==='fob')obNext(f);
+ if(f.id==='fpledge'){busy(btn,'…',()=>mut('PATCH','/me',{pledge:true}).then(j=>{if(!j)return;closeL('sheet');if(L.cover.classList.contains('open'))L.cover.innerHTML=starterCover()}))}
+ if(f.id==='fauth')authSubmit(f,d,btn);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){const t=topL();if(t&&t!=='cover')closeL(t);return}
+ if(S&&tab==='discover'&&dmode==='people'&&!topL()&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){if(e.key==='ArrowRight')decide('like');if(e.key==='ArrowLeft')decide('pass');if(e.key==='ArrowUp'){e.preventDefault();decide('super')}}
+});
+/* edge swipe back on pushed screens */
+{let sx=null;L.push.addEventListener('pointerdown',e=>{const r=L.push.getBoundingClientRect();sx=e.clientX-r.left<24?e.clientX:null});L.push.addEventListener('pointerup',e=>{if(sx!=null&&e.clientX-sx>80)closeL('push');sx=null})}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S&&TABS.some(t=>t[0]===h)&&h!==tab)go(h)});
+// catch up after the tab was in the background or the connection dropped
+document.addEventListener('visibilitychange',()=>{if(S&&document.visibilityState==='visible')sync()});
+window.addEventListener('online',()=>{if(S)sync()});
+
+document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.open&&d.dataset.i!=null){const i=Number(d.dataset.i);if(!S.read.includes(i)){S.read.push(i);checkStarter();d.querySelector('summary').textContent='✓ '+BASICS[i][0];mut('POST','/reads',{i})}}},true);
+function authHTML(mode){const su=mode!=='login';
+ return `<div class="pbody" style="padding:0"><div class="auth-hero"><span class="lane"></span><span class="lane y"></span>${batonLogo().replace('width="26" height="26"','width="48" height="48"')}<h1>${su?'Pass the baton.<br>Grow together.':'Welcome back'}</h1><p>${su?'Swap skills, products and audiences to win your first 100 customers. No ad budget needed.':'Log in to see your matches and collaborations.'}</p></div>
+ <form id="fauth" data-mode="${su?'signup':'login'}" novalidate style="padding:22px 16px 10px">
+ ${su?`<div class="field"><label class="l" for="a-name">Full name</label><input id="a-name" name="name" autocomplete="name" maxlength="80" required></div>`:''}
+ <div class="field"><label class="l" for="a-email">Email</label><input id="a-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="200" required></div>
+ <div class="field"><label class="l" for="a-pw">Password</label><div class="pw"><input id="a-pw" name="pw" type="password" autocomplete="${su?'new-password':'current-password'}" minlength="8" maxlength="200" required><button type="button" data-act="pwshow">Show</button></div>${su?'<span class="note" style="display:block;margin-top:5px">At least 8 characters.</span>':''}</div>
+ ${su?`<label class="task" style="padding:0 0 10px;font-size:14px"><input type="checkbox" name="terms"><span>I agree to the community rules and privacy policy</span></label>`:''}
+ <button class="btn wide" type="submit">${su?'Create account':'Log in'}</button>
+ <div class="or">or</div>
+ <div class="g2"><button type="button" class="btn ghost" data-act="social" data-v="Apple">Apple</button><button type="button" class="btn ghost" data-act="social" data-v="Google">Google</button></div>
+ <p style="text-align:center;margin-top:18px">${su?'Already have an account?':'New to RELAY?'} <button type="button" class="link" data-act="authmode" data-v="${su?'login':'signup'}">${su?'Log in':'Create an account'}</button></p>
+ <p style="text-align:center;margin-top:10px"><button type="button" class="link" style="color:var(--mut)" data-act="demo">Explore the demo without an account</button></p>
+ <p class="note" style="text-align:center;margin-top:14px">The demo is a private sample just for you. It is deleted after 24 hours.</p></form></div>`}
+function authSubmit(f,d,btn){
+ clearErrors(f);
+ const errs=[],su=f.dataset.mode==='signup',email=(d.email||'').trim().toLowerCase();
+ const bad=(name,msg)=>{const i=f.querySelector(`[name=${name}]`),host=name==='pw'?i.parentNode:i;i.setAttribute('aria-invalid','true');host.insertAdjacentHTML('afterend',`<span class="err">${msg}</span>`);errs.push(i)};
+ if(su&&!(d.name||'').trim())bad('name','Enter your name.');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))bad('email','Enter a valid email, like name@example.com.');
+ if((d.pw||'').length<8)bad('pw',su?'Use at least 8 characters.':'Enter your password.');
+ if(su&&!d.terms){const t=f.querySelector('[name=terms]');t.closest('label').insertAdjacentHTML('afterend','<span class="err" style="margin:-6px 0 10px">Please agree to continue.</span>');errs.push(t)}
+ if(errs.length){errs[0].focus();return}
+ busy(btn,su?'Creating account…':'Logging in…',async()=>{
+  try{const j=await api('POST',su?'/auth/signup':'/auth/login',su?{name:d.name.trim(),email,password:d.pw,terms:true}:{email,password:d.pw});
+   apply(j.state);closeL('cover');tab='home';afterLogin();if(!su)toast('Welcome back')}
+  catch(e){if(!showFieldError(f,e.field,e.message))toast(e.message,true)}
+ });
+}
+
+/* ---------- start ---------- */
+(async()=>{
+ $('#content').innerHTML='<div class="empty" style="height:100%;justify-content:center">Loading…</div>';
+ try{const j=await api('GET','/state');if(!j.state){$('#content').innerHTML='';openL('cover',authHTML('signup'));return}apply(j.state);afterLogin()}
+ catch(e){if(e.status===401){$('#content').innerHTML='';openL('cover',authHTML('signup'))}
+  else $('#content').innerHTML=`<div class="empty" style="height:100%;justify-content:center"><h2 style="color:var(--ink)">Could not reach RELAY</h2><p>${esc(e.message)}</p><button class="btn sm" data-act="reload">Try again</button></div>`}
+})();
+}
+</script>
+</body>
+</html>
