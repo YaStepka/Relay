@@ -4,10 +4,15 @@
   "private": true,
   "description": "RELAY: swap skills, products and audiences to win your first 100 customers.",
   "main": "server/index.js",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "test": "node --test test/"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "*"
   }
 }

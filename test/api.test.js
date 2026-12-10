@@ -94,20 +94,21 @@ test('each demo visitor gets a private copy of the sample', async () => {
   const sb = (await b.call('POST', '/auth/demo')).body.state;
   assert.notEqual(sa.me.id, sb.me.id);
   assert.equal(sa.me.name, 'Alex Rivera');
-  assert.equal(sa.collabs.length, 5);
-  assert.equal(sa.customers.length, 6);
+  assert.ok(sa.collabs.length >= 5);
+  assert.equal(sa.customers.length, 7);
+  assert.ok(sa.customers.filter(x => x.collab).length >= 5, 'most sample customers are credited to a project');
   assert.ok(sa.people.every(p => p.sample), 'demo users only see sample profiles');
   assert.equal(sa.collabs.find(c => c.partner === 'leo').status, 'incoming');
   assert.equal(sa.collabs.find(c => c.partner === 'aisha').status, 'outgoing');
   await a.call('POST', '/customers', { name: 'Zed', src: 'Instagram', amt: 100 });
-  assert.equal((await b.call('GET', '/state')).body.state.customers.length, 6, 'no shared state');
+  assert.equal((await b.call('GET', '/state')).body.state.customers.length, 7, 'no shared state');
   const reset = await a.call('POST', '/me/reset');
-  assert.equal(reset.body.state.customers.length, 6);
+  assert.equal(reset.body.state.customers.length, 7);
 });
 
 test('proposals are locked for beginners until a role test is passed (graded on the server)', async () => {
   const c = await member('Bo', 'bo@example.com');
-  let r = await c.call('POST', '/collabs', { partner: 'emma', title: 'T', give: 'g', get: 'x', deliv: 'a, b', type: 'Product for content', deadline: '2099-01-01', cash: 0 });
+  let r = await c.call('POST', '/collabs', { members: [{ user: 'emma', gives: 'x', gets: 'g' }], title: 'T', deliv: 'a, b', type: 'Product for content', deadline: '2099-01-01', cash: 0 });
   assert.equal(r.status, 403);
   const wrong = QUIZ.founder.qs.map(q => (q.c + 1) % q.a.length);
   r = await c.call('POST', '/tests/founder', { answers: wrong });
@@ -131,7 +132,7 @@ test('two real members collaborate end to end', async () => {
   assert.ok(aState.people.some(p => p.id === bId && p.d === 1), 'members discover each other');
 
   // A proposes to B
-  let r = await a.call('POST', '/collabs', { partner: bId, title: 'Swap', give: 'Cases', get: 'Photos', deliv: 'Shoot, Edit', type: 'Product for content', deadline: '2099-01-01', cash: 500 });
+  let r = await a.call('POST', '/collabs', { members: [{ user: bId, gives: 'Photos', gets: 'Cases', cash: 500 }], title: 'Swap', deliv: 'Shoot, Edit', type: 'Product for content', deadline: '2099-01-01' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const id = r.body.id;
   let cb = (await b.call('GET', '/state')).body.state.collabs.find(c => c.id === id);
@@ -141,10 +142,10 @@ test('two real members collaborate end to end', async () => {
 
   // A cannot accept their own proposal; B counters; then A accepts the counter
   assert.equal((await a.call('POST', `/collabs/${id}/accept`)).status, 409);
-  r = await b.call('POST', `/collabs/${id}/counter`, { give: 'Photos + reel', get: 'Cases', deadline: '2099-02-01', note: 'Adding a reel' });
+  r = await b.call('POST', `/collabs/${id}/counter`, { gives: 'Photos + reel', gets: 'Cases', deadline: '2099-02-01', note: 'Adding a reel' });
   let ca = r.body.state && (await a.call('GET', '/state')).body.state.collabs.find(c => c.id === id);
   assert.equal(ca.status, 'incoming'); assert.equal(ca.get, 'Photos + reel'); assert.equal(ca.deadline, '2099-02-01');
-  await a.call('POST', `/collabs/${id}/accept`);
+  await a.call('POST', `/collabs/${id}/accept`, { member: bId });
   r = await a.call('POST', `/collabs/${id}/confirm`);
   assert.equal(r.body.activated, false);
   r = await b.call('POST', `/collabs/${id}/confirm`);
@@ -155,7 +156,7 @@ test('two real members collaborate end to end', async () => {
   ca = (await a.call('GET', '/state')).body.state.collabs.find(c => c.id === id);
   assert.equal(ca.status, 'active');
   assert.equal(ca.msgs.at(-1).t, 'Hello <b>there</b>'); assert.equal(ca.msgs.at(-1).m, 0);
-  assert.equal((await a.call('POST', `/collabs/${id}/complete`)).status, 409, 'open tasks block completion');
+  assert.equal((await a.call('POST', `/collabs/${id}/part-done`)).status, 409, 'open tasks block completion');
   for (const t of ca.tasks) await a.call('PATCH', `/collabs/${id}/tasks/${t.id}`, { done: true });
   r = await a.call('POST', `/collabs/${id}/files`, Buffer.from('hello file'), { 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent('../../evil name.txt') });
   assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -167,8 +168,10 @@ test('two real members collaborate end to end', async () => {
   assert.equal((await outsider.call('GET', `/files/${f.id}`)).status, 404, 'non-members cannot download');
   assert.equal((await outsider.call('POST', `/collabs/${id}/messages`, { text: 'hi' })).status, 404);
 
-  await a.call('POST', `/collabs/${id}/complete`);
-  await a.call('POST', `/collabs/${id}/rate`, { stars: 4 });
+  await a.call('POST', `/collabs/${id}/part-done`);
+  await b.call('POST', `/collabs/${id}/part-done`);
+  r = await a.call('POST', `/collabs/${id}/rate`, { member: bId, stars: 4 });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
   const bPublic = (await outsider.call('GET', '/state')).body.state.people.find(p => p.id === bId);
   assert.equal(bPublic.rating, 4); assert.equal(bPublic.collabs, 1);
   assert.ok(!('email' in bPublic), 'no emails in public profiles');
@@ -219,7 +222,7 @@ test('demo users cannot reach real members', async () => {
   assert.ok(!s.people.some(p => p.id === mid));
   assert.equal((await d.call('POST', '/swipes', { target: mid, kind: 'like' })).status, 404);
   await d.call('POST', '/tests/founder', { answers: correct('founder') });
-  assert.equal((await d.call('POST', '/collabs', { partner: mid, title: 'x', give: 'x', get: 'x', deliv: 'x', type: 'Product for content', deadline: '2099-01-01' })).status, 404);
+  assert.equal((await d.call('POST', '/collabs', { members: [{ user: mid, gives: 'x', gets: 'x' }], title: 'x', deliv: 'x', type: 'Product for content', deadline: '2099-01-01' })).status, 404);
 });
 
 test('input validation and ownership', async () => {
@@ -254,7 +257,7 @@ test('live updates reach the other side', async () => {
   assert.equal(res.headers.get('content-type'), 'text/event-stream');
   const reader = res.body.getReader();
   const got = (async () => { let s = ''; while (!s.includes('event: sync')) { const { value } = await reader.read(); s += Buffer.from(value).toString(); } return true; })();
-  await a.call('POST', '/collabs', { partner: bId, title: 'Live', give: 'x', get: 'y', deliv: 'z', type: 'Skill for skill', deadline: '2099-01-01' });
+  await a.call('POST', '/collabs', { members: [{ user: bId, gives: 'x', gets: 'y' }], title: 'Live', deliv: 'z', type: 'Skill for skill', deadline: '2099-01-01' });
   assert.equal(await Promise.race([got, sleep(2000).then(() => false)]), true);
   ctrl.abort();
 });

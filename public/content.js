@@ -61,6 +61,9 @@ const BASICS=[
  ['Why sign a simple agreement?','It lists what each person gives and receives, deliverables, deadlines, content ownership and how to cancel. It is a template to prevent misunderstandings, not a legally reviewed contract.'],
  ['What is a growth mission?','A small, practical challenge like finding five testers. Small milestones add up to your first 100 customers. RELAY helps you work toward 100; it cannot guarantee sales.']
 ];
-const C={TAGS,INDUSTRIES,EXCHANGE,ROLES,MISSIONS,QUIZ,BASICS};
+// The line printed on a person's badge when they have not written their own.
+const BADGE={founder:'This is who builds the product',creator:'This is who makes the content',marketer:'This is who gets the word out',community:'This is who brings the crowd'};
+const badgeLine=p=>p.headline||BADGE[p.role||(p.roles||[])[0]]||BADGE.founder;
+const C={TAGS,INDUSTRIES,EXCHANGE,ROLES,MISSIONS,QUIZ,BASICS,BADGE,badgeLine};
 if(typeof module!=='undefined'&&module.exports)module.exports=C;else root.RELAY_CONTENT=C;
 })(typeof globalThis!=='undefined'?globalThis:this);

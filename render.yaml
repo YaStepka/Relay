@@ -1,0 +1,18 @@
+# One-click hosting on Render: https://render.com/deploy?repo=https://github.com/YaStepka/Relay
+services:
+  - type: web
+    name: relay
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: COOKIE_SECURE      # the site is served over HTTPS
+        value: "1"
+      - key: TRUST_PROXY        # Render sits in front of the app
+        value: "1"
+      - key: ANTHROPIC_API_KEY  # optional: turns on chat translation and all languages
+        sync: false

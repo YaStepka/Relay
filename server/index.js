@@ -6,10 +6,14 @@ const db_ = require('./db');
 const auth = require('./auth');
 const { seedPeople } = require('./seed');
 const { buildRoutes, createHub, HttpError } = require('./api');
+const { publicProfile, renderPublicPage } = require('./proof');
+const { translatorFromEnv } = require('./translate');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
-const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/content.js': 'content.js' };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/content.js': 'content.js', '/logo.js': 'logo.js',
+  '/icon.svg': 'icon.svg', '/manifest.webmanifest': 'manifest.webmanifest' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json' };
 const SECURITY = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'same-origin',
@@ -30,7 +34,9 @@ function createApp(opts = {}) {
     db, uploadDir, hub: createHub(), timers: new Set(),
     botDelay: opts.botDelay ?? Number(process.env.RELAY_BOT_DELAY ?? 1),
     secureCookie: opts.secureCookie ?? process.env.COOKIE_SECURE === '1',
-    trustProxy: opts.trustProxy ?? process.env.TRUST_PROXY === '1'
+    trustProxy: opts.trustProxy ?? process.env.TRUST_PROXY === '1',
+    inactiveMs: opts.inactiveMs,
+    translator: opts.translator !== undefined ? opts.translator : translatorFromEnv()
   };
   const routes = buildRoutes(app);
   const limits = {
@@ -69,7 +75,7 @@ function createApp(opts = {}) {
     });
   }
 
-  async function handleApi(req, res, pathname) {
+  async function handleApi(req, res, pathname, query) {
     const r = routes.find(x => x.method === req.method && x.re.test(pathname));
     if (!r) {
       const exists = routes.some(x => x.re.test(pathname));
@@ -100,7 +106,7 @@ function createApp(opts = {}) {
     const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
     let cookie = null;
     const setSession = t => { cookie = auth.cookieHeader(t, app.secureCookie); };
-    const out = await r.handler({ req, res, user, token, body, raw, params, setSession });
+    const out = await r.handler({ req, res, user, token, body, raw, params, query, setSession });
     if (r.stream) return;
     send(res, 200, out ?? { ok: true }, cookie ? { 'set-cookie': cookie } : {});
   }
@@ -120,8 +126,16 @@ function createApp(opts = {}) {
     let pathname;
     try { pathname = new URL(req.url, 'http://x').pathname; } catch { res.writeHead(400); return res.end(); }
     if (pathname === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
+    const pub = pathname.match(/^\/u\/([\w-]{1,40})$/);
+    if (pub) {
+      const p = publicProfile(db, pub[1]);
+      res.writeHead(p ? 200 : 404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+      return res.end(p ? renderPublicPage(p) : '<!DOCTYPE html><meta charset=utf-8><title>Not found</title><p style="font:16px system-ui;padding:40px">This profile is not public. <a href="/">Go to RELAY</a></p>');
+    }
     if (!pathname.startsWith('/api/')) return serveStatic(req, res, pathname);
-    try { await handleApi(req, res, pathname.slice(4)); }
+    let query;
+    try { query = Object.fromEntries(new URL(req.url, 'http://x').searchParams); } catch { query = {}; }
+    try { await handleApi(req, res, pathname.slice(4), query); }
     catch (e) {
       if (!(e instanceof HttpError)) console.error(e);
       if (res.headersSent) return res.end();
